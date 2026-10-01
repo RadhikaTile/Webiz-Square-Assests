@@ -619,15 +619,15 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
                   {CLIENT_LOGOS.map((client, idx) => (
-                    <div key={idx} className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center h-20 relative group">
-                      <Image src={client.src} alt={client.name} width={60} height={40} className="object-contain filter grayscale group-hover:grayscale-0 transition-all" />
+                    <div key={idx} className="p-4 rounded-2xl bg-white/[0.94] hover:bg-white border border-white/20 flex items-center justify-center h-24 relative group shadow-sm">
+                      <Image src={client.src} alt={client.name} width={90} height={55} className="object-contain transition-all" />
                       <button
                         onClick={() => showNotification(`Removed logo: ${client.name}`)}
-                        className="absolute top-1 right-1 p-1 rounded-full bg-red-500/80 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 right-2 p-1.5 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ))}
