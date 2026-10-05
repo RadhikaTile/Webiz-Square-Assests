@@ -129,62 +129,67 @@ export default function ProcessSection() {
           </p>
         </div>
 
-        {/* 5-Step Horizontal Timeline / Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        {/* Spacious, Decongested 5-Step Process Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {steps.map((item, idx) => (
             <div
               key={idx}
-              className="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between border border-slate-200/90 dark:border-white/[0.08] relative group shadow-sm hover:shadow-xl transition-all duration-300"
+              className={`glass-panel glass-panel-hover rounded-3xl p-7 sm:p-8 flex flex-col justify-between border border-slate-200/90 dark:border-white/[0.08] relative group shadow-sm hover:shadow-xl transition-all duration-300 ${
+                idx === 4 ? "md:col-span-2 lg:col-span-1" : ""
+              }`}
             >
               <div>
                 {/* Step Top Row */}
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl sm:text-3xl font-display font-extrabold text-slate-300 dark:text-white/15 group-hover:text-brand-pink transition-colors">
-                    {item.step}
-                  </span>
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center space-x-3">
+                    <span className="text-3xl sm:text-4xl font-display font-extrabold text-slate-300 dark:text-white/20 group-hover:text-brand-pink transition-colors">
+                      {item.step}
+                    </span>
+                    <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-brand-pink/10 border border-brand-pink/20 text-[11px] font-bold text-brand-pink">
+                      <Clock className="w-3 h-3 text-brand-pink" />
+                      <span>{item.duration}</span>
+                    </div>
+                  </div>
 
-                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] group-hover:border-brand-pink/40 group-hover:bg-brand-pink/10 transition-colors shadow-inner">
+                  <div className="p-3 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] group-hover:border-brand-pink/40 group-hover:bg-brand-pink/10 transition-colors shadow-inner">
                     {item.icon}
                   </div>
                 </div>
 
-                {/* Duration Badge */}
-                <div className="inline-flex items-center space-x-1.5 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-2">
-                  <Clock className="w-3 h-3 text-brand-pink" />
-                  <span>{item.duration}</span>
-                </div>
-
-                {/* Title */}
-                <h3 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-1 group-hover:text-brand-pink transition-colors">
+                {/* Title & Subtitle */}
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white mb-1.5 group-hover:text-brand-pink transition-colors">
                   {item.title}
                 </h3>
 
-                <p className="text-xs font-semibold text-brand-pink mb-3">
+                <p className="text-xs font-semibold text-brand-pink uppercase tracking-wider mb-4">
                   {item.subtitle}
                 </p>
 
                 {/* Description */}
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4 font-normal">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 font-normal">
                   {item.description}
                 </p>
 
                 {/* Activities Checklist */}
-                <div className="space-y-1.5 pt-3 border-t border-slate-200/80 dark:border-white/[0.06]">
+                <div className="space-y-2 pt-4 border-t border-slate-200/80 dark:border-white/[0.06]">
+                  <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider block mb-1">
+                    Key Sprint Activities:
+                  </span>
                   {item.activities.map((act, aIdx) => (
-                    <div key={aIdx} className="flex items-start space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span className="line-clamp-1">{act}</span>
+                    <div key={aIdx} className="flex items-start space-x-2.5 text-xs text-slate-700 dark:text-slate-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span className="leading-snug">{act}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Deliverable Footer */}
-              <div className="mt-5 pt-3 border-t border-slate-200/80 dark:border-white/[0.06]">
-                <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block mb-0.5">
-                  Core Milestone
+              <div className="mt-6 pt-4 border-t border-slate-200/80 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.02] -mx-7 -mb-7 sm:-mx-8 sm:-mb-8 p-5 sm:p-6 rounded-b-3xl">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
+                  Core Milestone Deliverable
                 </span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                   {item.deliverable}
                 </span>
               </div>
