@@ -25,18 +25,18 @@ export default function ClientMarquee() {
         <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-48 z-10 bg-gradient-to-r from-slate-100 dark:from-[#090910] to-transparent pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-48 z-10 bg-gradient-to-l from-slate-100 dark:from-[#090910] to-transparent pointer-events-none" />
 
-        <div className="flex w-max animate-marquee space-x-6 sm:space-x-8 items-center py-3">
+        <div className="flex w-max animate-marquee space-x-6 sm:space-x-8 items-center py-4">
           {logos.map((logo, index) => (
             <div
               key={index}
-              className="flex items-center justify-center h-20 w-44 sm:h-24 sm:w-52 px-5 py-3 rounded-2xl bg-white hover:bg-white border border-slate-200 dark:border-white/20 hover:border-brand-pink/60 transition-all duration-300 group shadow-md hover:shadow-brand-pink/20 hover:scale-105 flex-shrink-0 cursor-pointer"
+              className="flex items-center justify-center h-24 w-48 sm:h-28 sm:w-56 p-3 rounded-2xl bg-white hover:bg-white border border-slate-200 dark:border-white/20 hover:border-brand-pink/60 transition-all duration-300 group shadow-md hover:shadow-brand-pink/25 hover:scale-105 flex-shrink-0 cursor-pointer overflow-hidden"
             >
-              <div className="relative h-12 sm:h-14 w-36 sm:w-44 transition-all duration-300 group-hover:scale-105">
+              <div className="relative h-16 sm:h-20 w-40 sm:w-48 transition-all duration-300 group-hover:scale-110 flex items-center justify-center">
                 <Image
                   src={logo.src}
                   alt={logo.name}
                   fill
-                  className="object-contain"
+                  className="object-contain scale-125 sm:scale-135 transition-transform duration-300 group-hover:scale-140"
                 />
               </div>
             </div>
