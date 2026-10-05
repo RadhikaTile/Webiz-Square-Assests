@@ -34,7 +34,7 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#07070b] text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white">
+    <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">
       {/* Sticky Navigation */}
       <Navbar onOpenQuoteModal={handleOpenQuoteModal} />
 

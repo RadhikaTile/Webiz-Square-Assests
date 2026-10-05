@@ -79,154 +79,143 @@ export default function TestimonialsSection() {
       handleNext();
     }, AUTO_SLIDE_INTERVAL);
     return () => clearInterval(interval);
-  }, [isPaused, mounted, startIndex]);
+  }, [isPaused, mounted]);
 
+  // Generate visible cards wrapping cyclically
+  const visibleCards: TestimonialItem[] = [];
+  for (let i = 0; i < itemsPerPage; i++) {
+    const itemIndex = (startIndex + i) % totalItems;
+    visibleCards.push(allFeedback[itemIndex]);
+  }
+
+  // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStartX.current) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (diff > 50) handleNext();
-    if (diff < -50) handlePrev();
+    if (touchStartX.current === null) return;
+    const touchEndX = e.changedTouches[0].clientX;
+    const diff = touchStartX.current - touchEndX;
+    if (diff > 50) {
+      handleNext();
+    } else if (diff < -50) {
+      handlePrev();
+    }
     touchStartX.current = null;
   };
 
-  // Infinite display array by duplicating items
-  const duplicatedFeedback = [...allFeedback, ...allFeedback, ...allFeedback];
-
-  // Safe translation value that defaults to 33.333% on SSR
-  const translationPercentage = mounted 
-    ? startIndex * (100 / itemsPerPage)
-    : startIndex * 33.333;
-
   return (
-    <section id="feedback" className="py-24 bg-[#07070b] relative overflow-hidden" suppressHydrationWarning>
-      {/* Background Accent */}
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-brand-pink/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-10 w-96 h-96 bg-accent-purple/10 rounded-full blur-[160px] pointer-events-none" />
+    <section 
+      id="testimonials" 
+      className="py-24 bg-slate-100/70 dark:bg-[#07070b] relative overflow-hidden transition-colors duration-300 border-t border-slate-200/80 dark:border-transparent"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Background Decor */}
+      <div className="absolute top-1/2 -left-40 w-96 h-96 bg-brand-pink/10 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14">
           <div className="max-w-2xl">
             <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full glass-pill border border-brand-pink/30 mb-4">
               <Sparkles className="w-3.5 h-3.5 text-brand-pink" />
-              <span className="text-xs uppercase font-bold tracking-wider text-slate-200">
-                Verified Client Feedback
+              <span className="text-xs uppercase font-bold tracking-wider text-slate-800 dark:text-slate-200">
+                Verified Social Proof
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-tight">
-              Trusted by Founders, MDs & <br className="hidden sm:inline" />
-              <span className="gradient-text">Enterprise Engineering Leaders</span>
+            <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+              Trusted by 50+ Founders, <br className="hidden sm:inline" />
+              <span className="gradient-text">Enterprises & Innovators</span>
             </h2>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-400">
-              Real feedback from organizations that scaled their digital footprint, speed, and conversion rates with Webiz Square.
+            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              Read direct testimonials from organizations we’ve helped scale with custom engineering and high-ROI digital engines.
             </p>
           </div>
 
           {/* Navigation Controls */}
-          <div className="flex items-center space-x-3 flex-shrink-0">
-            <span className="text-xs text-slate-400 hidden sm:inline-flex items-center mr-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span>
-              {isPaused ? "Paused" : "Auto-sliding"}
-            </span>
-
+          <div className="flex items-center space-x-3 mt-6 md:mt-0">
             <button
               onClick={handlePrev}
-              className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] hover:bg-brand-pink hover:border-brand-pink text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer"
-              aria-label="Previous testimonial"
+              className="p-3 rounded-full glass-panel hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 transition-all cursor-pointer shadow-sm"
+              aria-label="Previous Testimonial"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={handleNext}
-              className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] hover:bg-brand-pink hover:border-brand-pink text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer"
-              aria-label="Next testimonial"
+              className="p-3 rounded-full glass-panel hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 transition-all cursor-pointer shadow-sm"
+              aria-label="Next Testimonial"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Carousel Container (3 Cards on Screen for Desktop) */}
-        <div 
-          className="relative overflow-hidden w-full -mx-4 px-4 sm:mx-0 sm:px-0"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div 
-            className="flex transition-transform duration-700 ease-out gap-6"
-            style={{
-              transform: `translateX(-${translationPercentage}%)`
-            }}
-          >
-            {duplicatedFeedback.map((review, idx) => (
-              <div
-                key={`${review.id}-${idx}`}
-                className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] flex-shrink-0 glass-panel glass-panel-hover rounded-3xl p-8 border border-white/[0.08] flex flex-col justify-between min-h-[340px] relative group"
-              >
-                {/* Background Quote Watermark */}
-                <Quote className="absolute right-6 top-6 w-20 h-20 text-white/[0.02] pointer-events-none" />
-
-                <div>
-                  {/* Rating & Service Tag */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="flex space-x-1 text-amber-400">
-                      {[...Array(review.rating)].map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-current" />
-                      ))}
-                    </div>
-
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-pink/15 text-brand-pink border border-brand-pink/30">
-                      {review.service}
-                    </span>
+        {/* 3-Cards Automatic Sliding Carousel */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {visibleCards.map((item, idx) => (
+            <div
+              key={`${item.id}-${idx}`}
+              className="glass-panel glass-panel-hover rounded-2xl p-7 flex flex-col justify-between border border-slate-200/90 dark:border-white/[0.08] relative group shadow-sm hover:shadow-xl transition-all duration-300 animate-in fade-in duration-300"
+            >
+              <div>
+                {/* Rating & Service Tag */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-1">
+                    {[...Array(item.rating)].map((_, rIdx) => (
+                      <Star key={rIdx} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    ))}
                   </div>
 
-                  {/* Quote Text */}
-                  <p className="text-sm text-slate-200 leading-relaxed italic mb-6 font-normal">
-                    "{review.content}"
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-pink/15 text-brand-pink border border-brand-pink/20">
+                    {item.service}
+                  </span>
+                </div>
+
+                {/* Testimonial Quote */}
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6 italic font-normal">
+                  "{item.content}"
+                </p>
+              </div>
+
+              {/* Author NAP & Verification */}
+              <div className="pt-4 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
+                    <span>{item.name}</span>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                  </div>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {item.role}, {item.company}
                   </p>
                 </div>
 
-                {/* Client Info */}
-                <div className="flex items-center justify-between pt-5 border-t border-white/[0.06] mt-auto">
-                  <div>
-                    <h4 className="text-sm font-bold text-white flex items-center">
-                      <span>{review.name}</span>
-                      <CheckCircle2 className="w-3.5 h-3.5 ml-1.5 text-emerald-400" />
-                    </h4>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {review.role}, <span className="text-slate-300 font-medium">{review.company}</span>
-                    </p>
-                  </div>
-
-                  <span className="text-xs text-slate-400 font-medium flex items-center">
-                    <MapPin className="w-3 h-3 mr-1 text-brand-pink flex-shrink-0" />
-                    <span>{review.location.split(",")[0]}</span>
-                  </span>
+                <div className="flex items-center text-[11px] text-slate-400 dark:text-slate-500">
+                  <MapPin className="w-3 h-3 mr-1 text-brand-pink flex-shrink-0" />
+                  <span>{item.location.split(",")[0]}</span>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
 
-        {/* Pagination Indicator Dots */}
-        <div className="flex items-center justify-center space-x-2 mt-10">
+        {/* Carousel Pagination Dots */}
+        <div className="flex items-center justify-center space-x-2 mt-8">
           {allFeedback.map((_, dotIdx) => (
             <button
               key={dotIdx}
               onClick={() => setStartIndex(dotIdx)}
-              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                startIndex % totalItems === dotIdx
-                  ? "w-8 bg-brand-pink shadow-brand-glow"
-                  : "w-2.5 bg-white/20 hover:bg-white/40"
+              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                startIndex === dotIdx
+                  ? "w-8 bg-brand-pink"
+                  : "w-2 bg-slate-300 dark:bg-white/20 hover:bg-slate-400 dark:hover:bg-white/40"
               }`}
               aria-label={`Go to slide ${dotIdx + 1}`}
             />

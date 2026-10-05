@@ -9,8 +9,6 @@ import {
   CheckCircle2, 
   Rocket, 
   Clock, 
-  FileCheck,
-  ArrowRight,
   ShieldCheck,
   Zap
 } from "lucide-react";
@@ -47,7 +45,7 @@ const steps: ProcessStep[] = [
     title: "UI/UX & Prototyping",
     subtitle: "Design & User Experience",
     duration: "Week 1 - 2",
-    icon: <Layers className="w-5 h-5 text-cyan-400" />,
+    icon: <Layers className="w-5 h-5 text-cyan-500" />,
     description: "Crafting human-centered, interactive Figma wireframes and high-fidelity prototypes following modern glassmorphic aesthetics.",
     activities: [
       "User journey & wireframe mapping",
@@ -62,7 +60,7 @@ const steps: ProcessStep[] = [
     title: "Agile Development",
     subtitle: "Full-Stack Engineering",
     duration: "Week 2 - 4",
-    icon: <Code2 className="w-5 h-5 text-emerald-400" />,
+    icon: <Code2 className="w-5 h-5 text-emerald-500" />,
     description: "Writing clean, type-safe Next.js 15 App Router code with PostgreSQL, Supabase, and custom business logic in rapid bi-weekly sprints.",
     activities: [
       "Next.js Server Components & client UI",
@@ -77,39 +75,38 @@ const steps: ProcessStep[] = [
     title: "QA & Optimization",
     subtitle: "Security & Speed Audit",
     duration: "Week 4 - 5",
-    icon: <ShieldCheck className="w-5 h-5 text-purple-400" />,
-    description: "Rigorous cross-browser testing, mobile responsiveness audits, OWASP vulnerability scanning, and Lighthouse 95+ optimization.",
+    icon: <ShieldCheck className="w-5 h-5 text-purple-500" />,
+    description: "Rigorous automated & manual testing across 30+ device viewports, cross-browser compatibility, security hardening, and Lighthouse 95+ speed tuning.",
     activities: [
-      "Cross-browser & mobile device testing",
-      "Lighthouse 95+ Core Web Vitals audit",
-      "OWASP security & CSP headers verification",
-      "JSON-LD schema & SEO canonical check"
+      "Core Web Vitals & LCP < 1.2s tuning",
+      "Cross-browser & mobile viewport QA",
+      "OWASP security & SQL injection audits",
+      "Schema.org rich-snippet verification"
     ],
-    deliverable: "QA Certification & CWV Scorecard (95+)"
+    deliverable: "Lighthouse 95+ Audit & Security Certificate"
   },
   {
     step: "05",
-    title: "Launch & Scale",
-    subtitle: "Deployment & Growth",
-    duration: "Week 5+",
-    icon: <Rocket className="w-5 h-5 text-amber-400" />,
-    description: "Zero-downtime deployment to global Vercel edge CDN, search engine indexation submission, and 24/7 post-launch warranty support.",
+    title: "Production Launch",
+    subtitle: "Deployment & Scaling",
+    duration: "Week 5",
+    icon: <Rocket className="w-5 h-5 text-amber-500" />,
+    description: "Seamless zero-downtime deployment to Vercel edge networks, DNS routing, Google Search Console indexing, and 30-day post-launch warranty support.",
     activities: [
-      "Zero-downtime DNS & Vercel edge rollout",
-      "Search Console & Instant IndexNow pings",
-      "GA4, GTM & Clarity heatmaps tracking",
-      "30-day post-launch warranty & backups"
+      "Zero-downtime edge network deployment",
+      "SSL, custom domain & CDN configuration",
+      "Google Analytics 4 & Meta Pixel setup",
+      "30-day dedicated warranty & SLA support"
     ],
-    deliverable: "Live Production Site & SLA Warranty"
+    deliverable: "Live Production App & Full Source IP"
   }
 ];
 
 export default function ProcessSection() {
   return (
-    <section id="process" className="py-24 bg-[#07070b] relative overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute top-1/3 -left-20 w-96 h-96 bg-brand-pink/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 right-0 w-96 h-96 bg-accent-purple/10 rounded-full blur-[140px] pointer-events-none" />
+    <section id="process" className="py-24 bg-slate-100/70 dark:bg-[#07070b] relative overflow-hidden border-t border-slate-200/80 dark:border-white/[0.06] transition-colors duration-300">
+      {/* Background Decor */}
+      <div className="absolute top-1/4 -right-40 w-96 h-96 bg-brand-pink/10 rounded-full blur-[160px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -117,116 +114,82 @@ export default function ProcessSection() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full glass-pill border border-brand-pink/30 mb-4">
             <Zap className="w-3.5 h-3.5 text-brand-pink" />
-            <span className="text-xs uppercase font-bold tracking-wider text-slate-200">
-              Agile Engineering Lifecycle
+            <span className="text-xs uppercase font-bold tracking-wider text-slate-800 dark:text-slate-200">
+              Sprint Methodology
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight leading-tight">
-            Our 5-Step Process to Build <br className="hidden sm:inline" />
-            <span className="gradient-text">High-Impact Software</span>
+          <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+            Transparent, Agile & <br className="hidden sm:inline" />
+            <span className="gradient-text">Predictable 5-Step Delivery</span>
           </h2>
 
-          <p className="mt-4 text-base sm:text-lg text-slate-400">
-            A disciplined, milestone-driven development process engineered to deliver high performance, zero downtime, and complete transparency.
+          <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-400">
+            From raw concept to global production launch, our milestone-driven engineering process guarantees precision, speed, and zero surprises.
           </p>
         </div>
 
-        {/* Process Flow Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-12">
-          {steps.map((step, idx) => (
+        {/* 5-Step Horizontal Timeline / Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          {steps.map((item, idx) => (
             <div
-              key={step.step}
-              className={`glass-panel glass-panel-hover rounded-3xl p-7 sm:p-8 border border-white/[0.08] relative group flex flex-col justify-between ${
-                idx === 4 ? "md:col-span-2 lg:col-span-1" : ""
-              }`}
+              key={idx}
+              className="glass-panel glass-panel-hover rounded-2xl p-6 flex flex-col justify-between border border-slate-200/90 dark:border-white/[0.08] relative group shadow-sm hover:shadow-xl transition-all duration-300"
             >
               <div>
-                {/* Card Top: Step Number & Duration */}
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 rounded-2xl bg-brand-pink/10 border border-brand-pink/30 flex items-center justify-center font-display font-extrabold text-brand-pink text-lg shadow-inner group-hover:scale-105 transition-transform">
-                      {step.step}
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
-                        Phase {step.step}
-                      </span>
-                      <span className="text-xs font-semibold text-brand-pink-light">
-                        {step.subtitle}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/[0.04] text-slate-300 border border-white/[0.08] flex items-center">
-                    <Clock className="w-3 h-3 mr-1 text-brand-pink" />
-                    {step.duration}
+                {/* Step Top Row */}
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl sm:text-3xl font-display font-extrabold text-slate-300 dark:text-white/15 group-hover:text-brand-pink transition-colors">
+                    {item.step}
                   </span>
+
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] group-hover:border-brand-pink/40 group-hover:bg-brand-pink/10 transition-colors shadow-inner">
+                    {item.icon}
+                  </div>
+                </div>
+
+                {/* Duration Badge */}
+                <div className="inline-flex items-center space-x-1.5 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-2">
+                  <Clock className="w-3 h-3 text-brand-pink" />
+                  <span>{item.duration}</span>
                 </div>
 
                 {/* Title */}
-                <h3 className="text-xl font-display font-bold text-white mb-2 group-hover:text-brand-pink transition-colors">
-                  {step.title}
+                <h3 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-1 group-hover:text-brand-pink transition-colors">
+                  {item.title}
                 </h3>
 
+                <p className="text-xs font-semibold text-brand-pink mb-3">
+                  {item.subtitle}
+                </p>
+
                 {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 font-normal">
-                  {step.description}
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4 font-normal">
+                  {item.description}
                 </p>
 
                 {/* Activities Checklist */}
-                <div className="space-y-2 mb-6 pt-4 border-t border-white/[0.06]">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-2">
-                    Key Activities:
-                  </span>
-                  {step.activities.map((act, aIdx) => (
-                    <div key={aIdx} className="flex items-start space-x-2 text-xs text-slate-300">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-brand-pink flex-shrink-0 mt-0.5" />
-                      <span>{act}</span>
+                <div className="space-y-1.5 pt-3 border-t border-slate-200/80 dark:border-white/[0.06]">
+                  {item.activities.map((act, aIdx) => (
+                    <div key={aIdx} className="flex items-start space-x-2 text-[11px] text-slate-600 dark:text-slate-400">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0 mt-0.5" />
+                      <span className="line-clamp-1">{act}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Key Deliverable Box */}
-              <div className="pt-4 border-t border-white/[0.06]">
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
-                    Key Deliverable
-                  </span>
-                  <span className="text-xs font-bold text-emerald-400 flex items-center">
-                    <FileCheck className="w-4 h-4 mr-1.5 flex-shrink-0" />
-                    <span className="truncate">{step.deliverable}</span>
-                  </span>
-                </div>
+              {/* Deliverable Footer */}
+              <div className="mt-5 pt-3 border-t border-slate-200/80 dark:border-white/[0.06]">
+                <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 block mb-0.5">
+                  Core Milestone
+                </span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 line-clamp-1">
+                  {item.deliverable}
+                </span>
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Bottom Process Summary Banner */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-white/[0.1] bg-gradient-to-r from-brand-pink/10 via-[#10101c] to-accent-purple/10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 rounded-2xl bg-brand-pink/20 border border-brand-pink/40 flex items-center justify-center text-brand-pink flex-shrink-0">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="text-base sm:text-lg font-bold text-white">
-                Every Phase Tracked Transparently in Agile Sprints
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                You get staging preview links, bi-weekly progress demos, and direct access to your lead engineer throughout.
-              </p>
-            </div>
-          </div>
-
-          <a
-            href="#calculator"
-            className="flex-shrink-0 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-brand-pink hover:bg-brand-pink-hover shadow-brand-glow transition-all flex items-center"
-          >
-            <span>Estimate Your Sprint Timeline</span>
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </a>
         </div>
 
       </div>
