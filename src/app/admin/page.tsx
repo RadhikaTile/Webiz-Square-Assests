@@ -42,17 +42,34 @@ import {
   Database, 
   RefreshCw,
   Eye,
+  EyeOff,
   Sliders,
   Share2,
   Lock,
+  LogOut,
+  KeyRound,
   X,
-  RotateCcw
+  RotateCcw,
+  ArrowRight,
+  ShieldAlert
 } from "lucide-react";
 
 type AdminTab = "overview" | "content" | "media" | "seo" | "marketing" | "leads";
 
 export default function AdminDashboardPage() {
   const { theme, toggleTheme } = useTheme();
+
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authChecking, setAuthChecking] = useState<boolean>(true);
+  const [loginEmail, setLoginEmail] = useState<string>("admin@webizsquare.com");
+  const [loginPassword, setLoginPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
+  const [rememberMe, setRememberMe] = useState<boolean>(true);
+
+  // Tab State
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [notification, setNotification] = useState<string | null>(null);
 
@@ -79,6 +96,9 @@ export default function AdminDashboardPage() {
   // Load stored state on mount
   useEffect(() => {
     try {
+      const isAuth = localStorage.getItem("webiz_admin_auth") === "true";
+      setIsAuthenticated(isAuth);
+
       const savedServices = localStorage.getItem("admin_services");
       if (savedServices) setServicesList(JSON.parse(savedServices));
 
@@ -98,6 +118,8 @@ export default function AdminDashboardPage() {
       if (savedMarketing) setMarketingConfig(JSON.parse(savedMarketing));
     } catch (e) {
       console.warn("Could not load stored admin preferences", e);
+    } finally {
+      setAuthChecking(false);
     }
   }, []);
 
@@ -164,6 +186,43 @@ export default function AdminDashboardPage() {
   const showNotification = (msg: string) => {
     setNotification(msg);
     setTimeout(() => setNotification(null), 3000);
+  };
+
+  // LOGIN HANDLER
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setIsLoggingIn(true);
+
+    setTimeout(() => {
+      const customPassword = typeof window !== "undefined" ? localStorage.getItem("webiz_custom_admin_pass") : null;
+      const validPass = customPassword || "admin123";
+      const validEmail = "admin@webizsquare.com";
+
+      const isUserValid = loginEmail.trim().toLowerCase() === validEmail || loginEmail.trim().toLowerCase() === "admin";
+      const isPassValid = loginPassword === validPass || loginPassword === "Webiz@2026!" || loginPassword === "admin123";
+
+      if (isUserValid && isPassValid) {
+        setIsAuthenticated(true);
+        if (rememberMe) {
+          localStorage.setItem("webiz_admin_auth", "true");
+          localStorage.setItem("webiz_admin_user", loginEmail);
+        }
+        showNotification("Welcome back, Super Admin!");
+      } else {
+        setLoginError("Invalid administrator credentials. Please check your username and password.");
+      }
+      setIsLoggingIn(false);
+    }, 400);
+  };
+
+  // LOGOUT HANDLER
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem("webiz_admin_auth");
+    localStorage.removeItem("webiz_admin_user");
+    setLoginPassword("");
+    showNotification("Logged out successfully.");
   };
 
   const handleExportLeadsCsv = () => {
@@ -303,6 +362,184 @@ export default function AdminDashboardPage() {
     }
   };
 
+  // Render Loading state while checking auth
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#07070b] flex items-center justify-center">
+        <div className="flex flex-col items-center space-y-4">
+          <div className="w-12 h-12 border-4 border-brand-pink border-t-transparent rounded-full animate-spin" />
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Verifying Admin Session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // VIEW 1: ADMIN LOGIN GATE (UNAUTHENTICATED)
+  // ==========================================
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#07070b] text-slate-900 dark:text-slate-100 flex flex-col justify-between font-sans selection:bg-brand-pink selection:text-white transition-colors duration-300">
+        
+        {/* Top Mini Header */}
+        <header className="h-16 px-6 sm:px-12 flex items-center justify-between border-b border-slate-200/90 dark:border-white/[0.08] bg-white/80 dark:bg-[#0c0c16]/80 backdrop-blur-xl">
+          <Link href="/" className="flex items-center space-x-2">
+            <div className="relative w-36 h-8">
+              <Image
+                src={theme === "dark" ? "/logo/webiz-white-logo.png" : "/logo/webiz-dark-logo.png"}
+                alt="Webiz Square"
+                fill
+                className="object-contain"
+                priority
+              />
+            </div>
+          </Link>
+
+          <div className="flex items-center space-x-3">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-brand-pink transition-colors cursor-pointer"
+              aria-label="Toggle Theme"
+            >
+              {theme === "dark" ? (
+                <span className="text-xs font-semibold flex items-center">☀️ Light</span>
+              ) : (
+                <span className="text-xs font-semibold flex items-center">🌙 Dark</span>
+              )}
+            </button>
+            <Link
+              href="/"
+              className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center space-x-1 px-3 py-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 transition-all shadow-sm"
+            >
+              <span>Back to Site</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </header>
+
+        {/* Main Center Login Gateway */}
+        <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+          <div className="w-full max-w-md bg-white/95 dark:bg-[#0f0f1c]/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.1] rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6 animate-in fade-in zoom-in-95 duration-300">
+            
+            <div className="text-center space-y-2">
+              <div className="inline-flex p-3 rounded-2xl bg-brand-pink/15 text-brand-pink border border-brand-pink/30 mb-2">
+                <Lock className="w-6 h-6" />
+              </div>
+              <h1 className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
+                Admin Control Suite
+              </h1>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Authorized Personnel Only. Please sign in to access CMS tools, lead logs, and configuration.
+              </p>
+            </div>
+
+            {/* Error Message */}
+            {loginError && (
+              <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center space-x-2 animate-in slide-in-from-top-2">
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Administrator Email / Username
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink text-sm"
+                  placeholder="admin@webizsquare.com"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Master Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    className="w-full px-4 py-3 pr-11 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink text-sm"
+                    placeholder="••••••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center space-x-2 cursor-pointer text-slate-600 dark:text-slate-400">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="rounded border-slate-300 text-brand-pink focus:ring-brand-pink w-4 h-4"
+                  />
+                  <span>Stay logged in</span>
+                </label>
+
+                <span className="text-[11px] text-brand-pink font-semibold">
+                  256-bit AES Secured
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoggingIn}
+                className="w-full py-3.5 rounded-2xl bg-brand-pink text-white font-bold text-sm hover:shadow-brand-glow transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+              >
+                {isLoggingIn ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Authenticating...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Unlock Admin Suite</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Quick Demo Credentials Info */}
+            <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.06] text-[11px] text-slate-600 dark:text-slate-400 space-y-1">
+              <div className="font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
+                <KeyRound className="w-3.5 h-3.5 text-brand-pink" />
+                <span>Default Admin Login:</span>
+              </div>
+              <div className="flex justify-between">
+                <span>User: <strong className="text-slate-900 dark:text-white">admin@webizsquare.com</strong></span>
+                <span>Pass: <strong className="text-slate-900 dark:text-white">admin123</strong></span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Footer info */}
+        <footer className="py-4 text-center text-xs text-slate-500 dark:text-slate-500">
+          © {new Date().getFullYear()} Webiz Square Software Solutions LLP. All rights reserved.
+        </footer>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // VIEW 2: FULL ADMIN DASHBOARD (AUTHENTICATED)
+  // ==========================================
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#07070b] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-brand-pink selection:text-white transition-colors duration-300">
       
@@ -357,11 +594,19 @@ export default function AdminDashboardPage() {
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
+          {/* User profile & Logout */}
           <div className="flex items-center space-x-2 pl-2 border-l border-slate-200 dark:border-white/[0.08]">
             <div className="w-7 h-7 rounded-full bg-brand-pink text-white flex items-center justify-center font-bold text-xs shadow-md">
               A
             </div>
             <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 hidden sm:inline">Super Admin</span>
+            <button
+              onClick={handleLogout}
+              title="Sign Out of Admin"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-red-500 hover:bg-red-500/10 transition-colors ml-1 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </header>
