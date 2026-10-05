@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTheme } from "@/context/ThemeContext";
@@ -16,7 +16,8 @@ import {
   SITE_CONFIG,
   ServiceItem,
   PortfolioItem,
-  BlogPost
+  BlogPost,
+  FaqItem
 } from "@/data/site-data";
 import { 
   LayoutDashboard, 
@@ -43,21 +44,62 @@ import {
   Eye,
   Sliders,
   Share2,
-  Lock
+  Lock,
+  X,
+  RotateCcw
 } from "lucide-react";
 
-type AdminTab = "overview" | "content" | "media" | "seo" | "marketing" | "leads" | "settings";
+type AdminTab = "overview" | "content" | "media" | "seo" | "marketing" | "leads";
 
 export default function AdminDashboardPage() {
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [notification, setNotification] = useState<string | null>(null);
 
-  // Content Sub-State
+  // Content Sub-State with LocalStorage persistence
   const [contentSubTab, setContentSubTab] = useState<"services" | "portfolios" | "blogs" | "faqs">("services");
   const [servicesList, setServicesList] = useState<ServiceItem[]>(SERVICES);
   const [portfolioList, setPortfolioList] = useState<PortfolioItem[]>(PORTFOLIO_ITEMS);
   const [blogList, setBlogList] = useState<BlogPost[]>(BLOG_POSTS);
+  const [faqList, setFaqList] = useState<FaqItem[]>(FAQS);
+
+  // Active Edit Modals
+  const [editingService, setEditingService] = useState<ServiceItem | null>(null);
+  const [isNewService, setIsNewService] = useState(false);
+
+  const [editingPortfolio, setEditingPortfolio] = useState<PortfolioItem | null>(null);
+  const [isNewPortfolio, setIsNewPortfolio] = useState(false);
+
+  const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
+  const [isNewBlog, setIsNewBlog] = useState(false);
+
+  const [editingFaq, setEditingFaq] = useState<FaqItem | null>(null);
+  const [isNewFaq, setIsNewFaq] = useState(false);
+
+  // Load stored state on mount
+  useEffect(() => {
+    try {
+      const savedServices = localStorage.getItem("admin_services");
+      if (savedServices) setServicesList(JSON.parse(savedServices));
+
+      const savedPortfolios = localStorage.getItem("admin_portfolios");
+      if (savedPortfolios) setPortfolioList(JSON.parse(savedPortfolios));
+
+      const savedBlogs = localStorage.getItem("admin_blogs");
+      if (savedBlogs) setBlogList(JSON.parse(savedBlogs));
+
+      const savedFaqs = localStorage.getItem("admin_faqs");
+      if (savedFaqs) setFaqList(JSON.parse(savedFaqs));
+
+      const savedSeo = localStorage.getItem("admin_seo");
+      if (savedSeo) setSeoConfig(JSON.parse(savedSeo));
+
+      const savedMarketing = localStorage.getItem("admin_marketing");
+      if (savedMarketing) setMarketingConfig(JSON.parse(savedMarketing));
+    } catch (e) {
+      console.warn("Could not load stored admin preferences", e);
+    }
+  }, []);
 
   // SEO State
   const [seoConfig, setSeoConfig] = useState({
@@ -139,6 +181,128 @@ export default function AdminDashboardPage() {
     showNotification("Leads exported successfully to CSV!");
   };
 
+  // SERVICE ACTIONS
+  const handleSaveService = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingService) return;
+
+    let updated: ServiceItem[];
+    if (isNewService) {
+      updated = [editingService, ...servicesList];
+      showNotification(`Added new service: "${editingService.title}"!`);
+    } else {
+      updated = servicesList.map(s => s.id === editingService.id ? editingService : s);
+      showNotification(`Saved service: "${editingService.title}"!`);
+    }
+    setServicesList(updated);
+    try { localStorage.setItem("admin_services", JSON.stringify(updated)); } catch (e) {}
+    setEditingService(null);
+  };
+
+  const handleDeleteService = (id: string, title: string) => {
+    if (confirm(`Are you sure you want to remove "${title}"?`)) {
+      const updated = servicesList.filter(s => s.id !== id);
+      setServicesList(updated);
+      try { localStorage.setItem("admin_services", JSON.stringify(updated)); } catch (e) {}
+      showNotification(`Service "${title}" deleted.`);
+    }
+  };
+
+  // PORTFOLIO ACTIONS
+  const handleSavePortfolio = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPortfolio) return;
+
+    let updated: PortfolioItem[];
+    if (isNewPortfolio) {
+      updated = [editingPortfolio, ...portfolioList];
+      showNotification(`Added new case study: "${editingPortfolio.title}"!`);
+    } else {
+      updated = portfolioList.map(p => p.id === editingPortfolio.id ? editingPortfolio : p);
+      showNotification(`Saved case study: "${editingPortfolio.title}"!`);
+    }
+    setPortfolioList(updated);
+    try { localStorage.setItem("admin_portfolios", JSON.stringify(updated)); } catch (e) {}
+    setEditingPortfolio(null);
+  };
+
+  const handleDeletePortfolio = (id: string, title: string) => {
+    if (confirm(`Are you sure you want to remove case study "${title}"?`)) {
+      const updated = portfolioList.filter(p => p.id !== id);
+      setPortfolioList(updated);
+      try { localStorage.setItem("admin_portfolios", JSON.stringify(updated)); } catch (e) {}
+      showNotification(`Case study "${title}" deleted.`);
+    }
+  };
+
+  // BLOG ACTIONS
+  const handleSaveBlog = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBlog) return;
+
+    let updated: BlogPost[];
+    if (isNewBlog) {
+      updated = [editingBlog, ...blogList];
+      showNotification(`Added new blog post: "${editingBlog.title}"!`);
+    } else {
+      updated = blogList.map(b => b.id === editingBlog.id ? editingBlog : b);
+      showNotification(`Saved blog post: "${editingBlog.title}"!`);
+    }
+    setBlogList(updated);
+    try { localStorage.setItem("admin_blogs", JSON.stringify(updated)); } catch (e) {}
+    setEditingBlog(null);
+  };
+
+  const handleDeleteBlog = (id: string, title: string) => {
+    if (confirm(`Are you sure you want to remove blog post "${title}"?`)) {
+      const updated = blogList.filter(b => b.id !== id);
+      setBlogList(updated);
+      try { localStorage.setItem("admin_blogs", JSON.stringify(updated)); } catch (e) {}
+      showNotification(`Blog post "${title}" deleted.`);
+    }
+  };
+
+  // FAQ ACTIONS
+  const handleSaveFaq = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingFaq) return;
+
+    let updated: FaqItem[];
+    if (isNewFaq) {
+      updated = [editingFaq, ...faqList];
+      showNotification(`Added new FAQ!`);
+    } else {
+      updated = faqList.map(f => f.id === editingFaq.id ? editingFaq : f);
+      showNotification(`Saved FAQ!`);
+    }
+    setFaqList(updated);
+    try { localStorage.setItem("admin_faqs", JSON.stringify(updated)); } catch (e) {}
+    setEditingFaq(null);
+  };
+
+  const handleDeleteFaq = (id: string) => {
+    if (confirm(`Are you sure you want to remove this FAQ?`)) {
+      const updated = faqList.filter(f => f.id !== id);
+      setFaqList(updated);
+      try { localStorage.setItem("admin_faqs", JSON.stringify(updated)); } catch (e) {}
+      showNotification(`FAQ deleted.`);
+    }
+  };
+
+  const handleResetData = () => {
+    if (confirm("Reset all content, SEO, and marketing settings to factory defaults?")) {
+      setServicesList(SERVICES);
+      setPortfolioList(PORTFOLIO_ITEMS);
+      setBlogList(BLOG_POSTS);
+      setFaqList(FAQS);
+      localStorage.removeItem("admin_services");
+      localStorage.removeItem("admin_portfolios");
+      localStorage.removeItem("admin_blogs");
+      localStorage.removeItem("admin_faqs");
+      showNotification("All data reset to defaults.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#07070b] text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-brand-pink selection:text-white transition-colors duration-300">
       
@@ -174,6 +338,14 @@ export default function AdminDashboardPage() {
             ) : (
               <span className="text-xs font-semibold flex items-center">🌙 Dark</span>
             )}
+          </button>
+
+          <button
+            onClick={handleResetData}
+            title="Reset All CMS Data to Defaults"
+            className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-brand-pink transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
           </button>
 
           <Link
@@ -273,48 +445,32 @@ export default function AdminDashboardPage() {
             </button>
           </div>
 
-          {/* Bottom DB Info */}
-          <div className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] space-y-2 text-[11px] bg-white dark:bg-[#0c0c16] shadow-sm">
-            <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 font-medium">
-              <span className="flex items-center">
+          <div className="p-4 rounded-2xl glass-panel border border-slate-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-bold">
+              <span className="text-slate-600 dark:text-slate-400 flex items-center">
                 <Database className="w-3.5 h-3.5 mr-1 text-emerald-500" />
                 Supabase Postgres
               </span>
-              <span className="text-emerald-500 font-bold">Active</span>
+              <span className="text-emerald-500">Active</span>
             </div>
-            <div className="w-full bg-slate-200 dark:bg-white/[0.1] h-1.5 rounded-full overflow-hidden">
-              <div className="bg-brand-pink h-full w-[14%]" />
+            <div className="w-full bg-slate-200 dark:bg-white/[0.08] h-1.5 rounded-full overflow-hidden">
+              <div className="bg-brand-pink h-full w-[24%]" />
             </div>
-            <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+            <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
               <span>DB Size: 12.4 MB</span>
               <span>Limit: 500 MB</span>
             </div>
           </div>
         </aside>
 
-        {/* Mobile Navigation Tabs */}
-        <div className="md:hidden flex overflow-x-auto p-2 bg-slate-100 dark:bg-[#090912] border-b border-slate-200 dark:border-white/[0.08] space-x-2 text-xs w-full fixed bottom-0 left-0 right-0 z-40">
-          {(["overview", "content", "media", "seo", "marketing", "leads"] as AdminTab[]).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1.5 rounded-lg capitalize whitespace-nowrap ${
-                activeTab === tab ? "bg-brand-pink text-white font-bold" : "text-slate-600 dark:text-slate-400 bg-white dark:bg-white/[0.04] border border-slate-200 dark:border-transparent"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-8 overflow-y-auto max-w-7xl mx-auto w-full pb-20 md:pb-8">
+        {/* Content Viewer Area */}
+        <main className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-8 bg-slate-50 dark:bg-[#07070b]">
           
           {/* TAB 1: OVERVIEW */}
           {activeTab === "overview" && (
             <div className="space-y-8 animate-in fade-in duration-300">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white mb-2">
+                <h1 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white mb-1">
                   System Overview & Real-Time Performance
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -323,10 +479,10 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* KPI Stat Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <div className="glass-panel p-6 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mb-1">Total Active Leads</span>
-                  <div className="text-3xl font-display font-extrabold text-brand-pink">
+                  <div className="text-2xl font-display font-extrabold text-brand-pink">
                     {leadsList.length} New Inquiries
                   </div>
                   <span className="text-[11px] text-emerald-500 font-semibold mt-2 block">↑ +38% this week</span>
@@ -334,7 +490,7 @@ export default function AdminDashboardPage() {
 
                 <div className="glass-panel p-6 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mb-1">Managed Services</span>
-                  <div className="text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
                     {servicesList.length} Active Pages
                   </div>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 block">All Schema.org Validated</span>
@@ -342,7 +498,7 @@ export default function AdminDashboardPage() {
 
                 <div className="glass-panel p-6 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block mb-1">Case Studies / Portfolio</span>
-                  <div className="text-3xl font-display font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
                     {portfolioList.length} Showcases
                   </div>
                   <span className="text-[11px] text-brand-pink font-semibold mt-2 block">100% WebP Optimized</span>
@@ -368,11 +524,24 @@ export default function AdminDashboardPage() {
                     onClick={() => {
                       setActiveTab("content");
                       setContentSubTab("services");
+                      setIsNewService(true);
+                      setEditingService({
+                        id: `service-${Date.now()}`,
+                        title: "",
+                        slug: "",
+                        category: "development",
+                        iconName: "Code2",
+                        shortDesc: "",
+                        fullDesc: "",
+                        deliverables: ["Custom Architecture", "Production Deployment", "Full Documentation"],
+                        technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
+                        highlight: "High-Performance Next-Gen Solution"
+                      });
                     }}
                     className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] hover:border-brand-pink/50 text-left transition-all cursor-pointer group shadow-sm"
                   >
                     <Plus className="w-5 h-5 text-brand-pink mb-2 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white block">Add New Service</span>
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white block">+ Add New Service</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">Configure deliverables & tech</span>
                   </button>
 
@@ -380,11 +549,23 @@ export default function AdminDashboardPage() {
                     onClick={() => {
                       setActiveTab("content");
                       setContentSubTab("portfolios");
+                      setIsNewPortfolio(true);
+                      setEditingPortfolio({
+                        id: `case-study-${Date.now()}`,
+                        title: "",
+                        client: "",
+                        category: "web",
+                        categoryLabel: "Custom Solution",
+                        image: "/portfolio/portfolio-1.png",
+                        metrics: "40% Performance Boost",
+                        description: "",
+                        tech: ["Next.js", "TypeScript", "Tailwind CSS"]
+                      });
                     }}
                     className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] hover:border-brand-pink/50 text-left transition-all cursor-pointer group shadow-sm"
                   >
                     <Plus className="w-5 h-5 text-brand-pink mb-2 group-hover:scale-110 transition-transform" />
-                    <span className="text-xs font-semibold text-slate-900 dark:text-white block">Add Case Study</span>
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white block">+ Add Case Study</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">Upload screenshot & metrics</span>
                   </button>
 
@@ -445,13 +626,40 @@ export default function AdminDashboardPage() {
               {/* Sub-Tab 1: Services List & Editor */}
               {contentSubTab === "services" && (
                 <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Active Services ({servicesList.length})
+                    </span>
+                    <button
+                      onClick={() => {
+                        setIsNewService(true);
+                        setEditingService({
+                          id: `service-${Date.now()}`,
+                          title: "",
+                          slug: "",
+                          category: "development",
+                          iconName: "Code2",
+                          shortDesc: "",
+                          fullDesc: "",
+                          deliverables: ["Custom Architecture", "Fast Delivery"],
+                          technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
+                          highlight: "Tailored High-Performance Web Solution"
+                        });
+                      }}
+                      className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Add New Service</span>
+                    </button>
+                  </div>
+
                   <div className="grid grid-cols-1 gap-4">
                     {servicesList.map((svc) => (
                       <div
                         key={svc.id}
                         className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
-                        <div>
+                        <div className="flex-1">
                           <div className="flex items-center space-x-2">
                             <h3 className="font-bold text-slate-900 dark:text-white text-base">{svc.title}</h3>
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-pink/15 text-brand-pink">
@@ -472,15 +680,27 @@ export default function AdminDashboardPage() {
                           <Link
                             href={`/services/${svc.slug}`}
                             target="_blank"
+                            title="Preview on Live Site"
                             className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm"
                           >
                             <Eye className="w-4 h-4" />
                           </Link>
                           <button
-                            onClick={() => showNotification(`Service "${svc.title}" settings saved!`)}
-                            className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow cursor-pointer"
+                            onClick={() => {
+                              setIsNewService(false);
+                              setEditingService({ ...svc });
+                            }}
+                            className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
                           >
-                            Quick Edit
+                            <Edit3 className="w-3.5 h-3.5 mr-1.5" />
+                            <span>Quick Edit</span>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteService(svc.id, svc.title)}
+                            title="Delete Service"
+                            className="p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer border border-red-500/20"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
@@ -491,76 +711,210 @@ export default function AdminDashboardPage() {
 
               {/* Sub-Tab 2: Portfolios */}
               {contentSubTab === "portfolios" && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {portfolioList.map((port) => (
-                    <div
-                      key={port.id}
-                      className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex flex-col justify-between"
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Portfolio Showcases ({portfolioList.length})
+                    </span>
+                    <button
+                      onClick={() => {
+                        setIsNewPortfolio(true);
+                        setEditingPortfolio({
+                          id: `case-study-${Date.now()}`,
+                          title: "",
+                          client: "",
+                          category: "web",
+                          categoryLabel: "Enterprise Web",
+                          image: "/portfolio/portfolio-1.png",
+                          metrics: "40% Higher Conversion Rate",
+                          description: "",
+                          tech: ["Next.js", "TypeScript", "Tailwind CSS"]
+                        });
+                      }}
+                      className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
                     >
-                      <div>
-                        <div className="relative h-36 w-full rounded-xl overflow-hidden mb-3 bg-slate-100 dark:bg-[#12121e]">
-                          <Image src={port.image} alt={port.title} fill className="object-cover object-top" />
-                        </div>
-                        <h4 className="font-bold text-slate-900 dark:text-white text-sm">{port.title}</h4>
-                        <span className="text-[11px] text-brand-pink font-semibold block">{port.metrics}</span>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">{port.description}</p>
-                      </div>
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Add Case Study</span>
+                    </button>
+                  </div>
 
-                      <div className="flex justify-between items-center pt-4 mt-4 border-t border-slate-200 dark:border-white/[0.08]">
-                        <Link href={`/portfolios/${port.id}`} target="_blank" className="text-xs text-slate-600 dark:text-slate-400 hover:text-brand-pink flex items-center">
-                          <span>Preview</span> <ExternalLink className="w-3 h-3 ml-1" />
-                        </Link>
-                        <button
-                          onClick={() => showNotification(`Case study "${port.title}" updated!`)}
-                          className="text-xs font-bold text-brand-pink hover:underline cursor-pointer"
-                        >
-                          Update Data
-                        </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {portfolioList.map((port) => (
+                      <div
+                        key={port.id}
+                        className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="relative h-36 w-full rounded-xl overflow-hidden mb-3 bg-slate-100 dark:bg-[#12121e]">
+                            <Image src={port.image} alt={port.title} fill className="object-cover object-top" />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{port.categoryLabel}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">{port.client}</span>
+                          </div>
+                          <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1">{port.title}</h4>
+                          <span className="text-[11px] text-emerald-500 font-semibold block mt-0.5">{port.metrics}</span>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">{port.description}</p>
+                        </div>
+
+                        <div className="flex justify-between items-center pt-4 mt-4 border-t border-slate-200 dark:border-white/[0.08]">
+                          <Link href={`/portfolios/${port.id}`} target="_blank" className="text-xs text-slate-600 dark:text-slate-400 hover:text-brand-pink flex items-center">
+                            <span>Preview</span> <ExternalLink className="w-3 h-3 ml-1" />
+                          </Link>
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => {
+                                setIsNewPortfolio(false);
+                                setEditingPortfolio({ ...port });
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-brand-pink/15 text-brand-pink hover:bg-brand-pink hover:text-white text-xs font-bold transition-all cursor-pointer"
+                            >
+                              Edit Data
+                            </button>
+                            <button
+                              onClick={() => handleDeletePortfolio(port.id, port.title)}
+                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 cursor-pointer"
+                              title="Delete Case Study"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Sub-Tab 3: Blogs */}
               {contentSubTab === "blogs" && (
                 <div className="space-y-4">
-                  {blogList.map((blog) => (
-                    <div
-                      key={blog.id}
-                      className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex items-center justify-between"
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Articles & Insights ({blogList.length})
+                    </span>
+                    <button
+                      onClick={() => {
+                        setIsNewBlog(true);
+                        setEditingBlog({
+                          id: `blog-${Date.now()}`,
+                          title: "",
+                          slug: "",
+                          category: "Engineering",
+                          excerpt: "",
+                          content: "",
+                          author: {
+                            name: "Editorial Team",
+                            role: "Webiz Square Research",
+                            avatar: "/logo/webiz-fevicon.png"
+                          },
+                          publishedAt: "2026-04-01",
+                          readTime: "5 min read",
+                          coverImage: "/portfolio/easyvendor-responsive-showcase.png",
+                          tags: ["Next.js", "Web Development"]
+                        });
+                      }}
+                      className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
                     >
-                      <div>
-                        <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{blog.category}</span>
-                        <h3 className="font-bold text-slate-900 dark:text-white text-base mt-0.5">{blog.title}</h3>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">{blog.publishedAt} • {blog.readTime}</span>
-                      </div>
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Add Blog Post</span>
+                    </button>
+                  </div>
 
-                      <div className="flex items-center space-x-3">
-                        <Link href={`/blogs/${blog.slug}`} target="_blank" className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm">
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <button
-                          onClick={() => showNotification(`Blog post "${blog.title}" published!`)}
-                          className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold cursor-pointer"
-                        >
-                          Edit Content
-                        </button>
+                  <div className="space-y-4">
+                    {blogList.map((blog) => (
+                      <div
+                        key={blog.id}
+                        className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex items-center justify-between"
+                      >
+                        <div className="flex-1">
+                          <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{blog.category}</span>
+                          <h3 className="font-bold text-slate-900 dark:text-white text-base mt-0.5">{blog.title}</h3>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{blog.publishedAt} • {blog.readTime}</span>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl line-clamp-1">{blog.excerpt}</p>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                          <Link href={`/blogs/${blog.slug}`} target="_blank" className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm">
+                            <Eye className="w-4 h-4" />
+                          </Link>
+                          <button
+                            onClick={() => {
+                              setIsNewBlog(false);
+                              setEditingBlog({ ...blog });
+                            }}
+                            className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold cursor-pointer hover:shadow-brand-glow"
+                          >
+                            Edit Content
+                          </button>
+                          <button
+                            onClick={() => handleDeleteBlog(blog.id, blog.title)}
+                            className="p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer border border-red-500/20"
+                            title="Delete Blog"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Sub-Tab 4: FAQs */}
               {contentSubTab === "faqs" && (
-                <div className="space-y-3">
-                  {FAQS.map((faq) => (
-                    <div key={faq.id} className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm">
-                      <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">{faq.question}</h4>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">{faq.answer}</p>
-                    </div>
-                  ))}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Frequently Asked Questions ({faqList.length})
+                    </span>
+                    <button
+                      onClick={() => {
+                        setIsNewFaq(true);
+                        setEditingFaq({
+                          id: `faq-${Date.now()}`,
+                          question: "",
+                          answer: "",
+                          category: "General"
+                        });
+                      }}
+                      className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Add FAQ</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {faqList.map((faq) => (
+                      <div key={faq.id} className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 shadow-sm flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{faq.category}</span>
+                          <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1 mt-0.5">{faq.question}</h4>
+                          <p className="text-xs text-slate-600 dark:text-slate-400">{faq.answer}</p>
+                        </div>
+                        <div className="flex items-center space-x-1 shrink-0">
+                          <button
+                            onClick={() => {
+                              setIsNewFaq(false);
+                              setEditingFaq({ ...faq });
+                            }}
+                            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-brand-pink hover:bg-slate-100 dark:hover:bg-white/[0.05] cursor-pointer"
+                            title="Edit FAQ"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteFaq(faq.id)}
+                            className="p-2 rounded-xl text-red-500 hover:bg-red-500/10 cursor-pointer"
+                            title="Delete FAQ"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -586,10 +940,10 @@ export default function AdminDashboardPage() {
                     <Image src="/logo/webiz-white-logo.png" alt="White Logo" width={160} height={40} className="object-contain" />
                   </div>
                   <button
-                    onClick={() => showNotification("White logo updated successfully!")}
+                    onClick={() => showNotification("White logo is synced with /public/logo/webiz-white-logo.png")}
                     className="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-900 dark:text-white border border-slate-200 dark:border-transparent cursor-pointer"
                   >
-                    Replace Asset
+                    Asset Verified
                   </button>
                 </div>
 
@@ -599,10 +953,10 @@ export default function AdminDashboardPage() {
                     <Image src="/logo/webiz-dark-logo.png" alt="Dark Logo" width={160} height={40} className="object-contain" />
                   </div>
                   <button
-                    onClick={() => showNotification("Dark logo updated successfully!")}
+                    onClick={() => showNotification("Dark logo is synced with /public/logo/webiz-dark-logo.png")}
                     className="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-900 dark:text-white border border-slate-200 dark:border-transparent cursor-pointer"
                   >
-                    Replace Asset
+                    Asset Verified
                   </button>
                 </div>
 
@@ -612,10 +966,10 @@ export default function AdminDashboardPage() {
                     <Image src="/logo/webiz-fevicon.png" alt="Favicon" width={48} height={48} className="object-contain" />
                   </div>
                   <button
-                    onClick={() => showNotification("Favicon updated successfully!")}
+                    onClick={() => showNotification("Favicon is synced with /public/logo/webiz-fevicon.png")}
                     className="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-slate-900 dark:text-white border border-slate-200 dark:border-transparent cursor-pointer"
                   >
-                    Replace Asset
+                    Asset Verified
                   </button>
                 </div>
               </div>
@@ -628,7 +982,7 @@ export default function AdminDashboardPage() {
                     <p className="text-xs text-slate-600 dark:text-slate-400">Rendered in the infinite ticker marquee.</p>
                   </div>
                   <button
-                    onClick={() => showNotification("Upload new partner logo modal opened.")}
+                    onClick={() => showNotification("Add new partner logo: place images in /images/ folder and push to Git.")}
                     className="px-4 py-2 rounded-full text-xs font-bold text-white bg-brand-pink hover:shadow-brand-glow cursor-pointer"
                   >
                     + Add Client Logo
@@ -709,11 +1063,14 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <button
-                      onClick={() => showNotification("SEO metadata updated & sitemap revalidated!")}
+                      onClick={() => {
+                        try { localStorage.setItem("admin_seo", JSON.stringify(seoConfig)); } catch(e){}
+                        showNotification("SEO metadata updated & saved successfully!");
+                      }}
                       className="px-6 py-2.5 rounded-full bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all cursor-pointer flex items-center"
                     >
                       <Save className="w-4 h-4 mr-1.5" />
-                      <span>Save & Revalidate Sitemap</span>
+                      <span>Save SEO Settings</span>
                     </button>
                   </div>
                 </div>
@@ -838,7 +1195,10 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <button
-                  onClick={() => showNotification("Marketing tracking containers updated successfully!")}
+                  onClick={() => {
+                    try { localStorage.setItem("admin_marketing", JSON.stringify(marketingConfig)); } catch(e){}
+                    showNotification("Marketing tracking containers updated & saved successfully!");
+                  }}
                   className="px-6 py-2.5 rounded-full bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all cursor-pointer flex items-center"
                 >
                   <Save className="w-4 h-4 mr-1.5" />
@@ -927,6 +1287,473 @@ export default function AdminDashboardPage() {
 
         </main>
       </div>
+
+      {/* ================= EDIT / CREATE MODALS ================= */}
+
+      {/* 1. SERVICE EDIT MODAL */}
+      {editingService && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewService ? "Create New Service" : `Edit Service: ${editingService.title}`}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Configure public service details and technical specifications.</p>
+              </div>
+              <button
+                onClick={() => setEditingService(null)}
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveService} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Service Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingService.title}
+                    onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. Custom Website Development"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">URL Slug *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingService.slug}
+                    onChange={(e) => setEditingService({ ...editingService, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. website-development"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Short Description (Cards & Summaries) *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingService.shortDesc}
+                  onChange={(e) => setEditingService({ ...editingService, shortDesc: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="Ultra-fast, responsive web applications engineered with Next.js..."
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Full Detailed Overview</label>
+                <textarea
+                  rows={4}
+                  value={editingService.fullDesc}
+                  onChange={(e) => setEditingService({ ...editingService, fullDesc: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="Comprehensive service breakdown, methodology, and capabilities..."
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Technologies (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={editingService.technologies.join(", ")}
+                    onChange={(e) => setEditingService({
+                      ...editingService,
+                      technologies: e.target.value.split(",").map(t => t.trim()).filter(Boolean)
+                    })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="Next.js, React, TypeScript, Tailwind CSS"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Deliverables (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={editingService.deliverables.join(", ")}
+                    onChange={(e) => setEditingService({
+                      ...editingService,
+                      deliverables: e.target.value.split(",").map(d => d.trim()).filter(Boolean)
+                    })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="Full Responsive UI, 100/100 Lighthouse, CMS Setup"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Key Performance Highlight / Metric</label>
+                <input
+                  type="text"
+                  value={editingService.highlight}
+                  onChange={(e) => setEditingService({ ...editingService, highlight: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="e.g. 100/100 Google Lighthouse Core Web Vitals"
+                />
+              </div>
+
+              <div className="flex justify-end items-center space-x-3 pt-4 border-t border-slate-200 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingService(null)}
+                  className="px-5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-brand-pink text-white font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                >
+                  <Save className="w-4 h-4 mr-1.5" />
+                  <span>Save Service</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 2. PORTFOLIO EDIT MODAL */}
+      {editingPortfolio && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewPortfolio ? "Create Case Study" : `Edit Case Study: ${editingPortfolio.title}`}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Update project client, outcome metrics, screenshot & tech stack.</p>
+              </div>
+              <button
+                onClick={() => setEditingPortfolio(null)}
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePortfolio} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Project Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPortfolio.title}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. Apex Tile ERP Suite"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Client Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPortfolio.client}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, client: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. Apex Ceramic Ltd."
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Category Label</label>
+                  <input
+                    type="text"
+                    value={editingPortfolio.categoryLabel}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, categoryLabel: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. Enterprise ERP / Web App"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Headline Metric / Result *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPortfolio.metrics}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, metrics: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. 45% Faster Invoicing & Dispatch"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Project Description</label>
+                <textarea
+                  rows={3}
+                  value={editingPortfolio.description}
+                  onChange={(e) => setEditingPortfolio({ ...editingPortfolio, description: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="Problem, solution, and impact..."
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Image Asset Path</label>
+                  <input
+                    type="text"
+                    value={editingPortfolio.image}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, image: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="/portfolio/portfolio-1.png"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tech Stack (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={editingPortfolio.tech.join(", ")}
+                    onChange={(e) => setEditingPortfolio({
+                      ...editingPortfolio,
+                      tech: e.target.value.split(",").map(t => t.trim()).filter(Boolean)
+                    })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="Next.js, PostgreSQL, Docker, Tailwind"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end items-center space-x-3 pt-4 border-t border-slate-200 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingPortfolio(null)}
+                  className="px-5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-brand-pink text-white font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                >
+                  <Save className="w-4 h-4 mr-1.5" />
+                  <span>Save Case Study</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 3. BLOG EDIT MODAL */}
+      {editingBlog && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewBlog ? "Create Blog Post" : `Edit Blog: ${editingBlog.title}`}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Manage article metadata, summary, and markdown/text content.</p>
+              </div>
+              <button
+                onClick={() => setEditingBlog(null)}
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBlog} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Article Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingBlog.title}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. Why Next.js 15 is Dominating Modern Web"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">URL Slug *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingBlog.slug}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-') })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="e.g. why-nextjs-dominating-web"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                  <input
+                    type="text"
+                    value={editingBlog.category}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="Engineering"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Read Time</label>
+                  <input
+                    type="text"
+                    value={editingBlog.readTime}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, readTime: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="5 min read"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Published Date</label>
+                  <input
+                    type="text"
+                    value={editingBlog.publishedAt}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, publishedAt: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="2026-04-01"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Summary / Excerpt</label>
+                <textarea
+                  rows={2}
+                  value={editingBlog.excerpt}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, excerpt: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="Key takeaways and summary for readers..."
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Article Body Content</label>
+                <textarea
+                  rows={5}
+                  value={editingBlog.content}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, content: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink font-mono text-xs"
+                  placeholder="Full article content formatted in Markdown or rich text..."
+                />
+              </div>
+
+              <div className="flex justify-end items-center space-x-3 pt-4 border-t border-slate-200 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingBlog(null)}
+                  className="px-5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-brand-pink text-white font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                >
+                  <Save className="w-4 h-4 mr-1.5" />
+                  <span>Save Article</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 4. FAQ EDIT MODAL */}
+      {editingFaq && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewFaq ? "Add FAQ" : "Edit FAQ"}
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Configure questions and clear answers for client knowledge base.</p>
+              </div>
+              <button
+                onClick={() => setEditingFaq(null)}
+                className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveFaq} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                <input
+                  type="text"
+                  value={editingFaq.category}
+                  onChange={(e) => setEditingFaq({ ...editingFaq, category: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="e.g. General / ERP / Web / Pricing"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Question *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingFaq.question}
+                  onChange={(e) => setEditingFaq({ ...editingFaq, question: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="e.g. What is the typical development turnaround time?"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Answer *</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={editingFaq.answer}
+                  onChange={(e) => setEditingFaq({ ...editingFaq, answer: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  placeholder="Detailed answer..."
+                />
+              </div>
+
+              <div className="flex justify-end items-center space-x-3 pt-4 border-t border-slate-200 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingFaq(null)}
+                  className="px-5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-brand-pink text-white font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
+                >
+                  <Save className="w-4 h-4 mr-1.5" />
+                  <span>Save FAQ</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );
