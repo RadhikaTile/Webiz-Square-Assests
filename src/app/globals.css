@@ -5,6 +5,30 @@
 :root {
   --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --font-space-grotesk: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  
+  /* Light Mode Defaults */
+  --bg-color: #f8fafc;
+  --text-color: #0f172a;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-hover-bg: rgba(248, 250, 252, 0.95);
+  --glass-pill-bg: rgba(0, 0, 0, 0.04);
+  --glass-pill-border: rgba(0, 0, 0, 0.08);
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #cbd5e1;
+}
+
+.dark {
+  /* Dark Mode Defaults */
+  --bg-color: #07070b;
+  --text-color: #f1f5f9;
+  --glass-bg: rgba(18, 18, 28, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-hover-bg: rgba(28, 28, 44, 0.85);
+  --glass-pill-bg: rgba(255, 255, 255, 0.04);
+  --glass-pill-border: rgba(255, 255, 255, 0.1);
+  --scrollbar-track: #09090e;
+  --scrollbar-thumb: #252536;
 }
 
 * {
@@ -13,12 +37,11 @@
 }
 
 body {
-  background-color: #07070b;
-  color: #f1f5f9;
+  background-color: var(--bg-color);
+  color: var(--text-color);
   font-family: var(--font-inter);
   overflow-x: hidden;
-  selection-background-color: #ff5987;
-  selection-color: #ffffff;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 ::selection {
@@ -31,10 +54,10 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090e;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #252536;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -43,29 +66,35 @@ body {
 
 /* Glassmorphism & Glow Utilities */
 .glass-panel {
-  background: rgba(18, 18, 28, 0.65);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
 }
 
 .glass-panel-hover {
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .glass-panel-hover:hover {
-  background: rgba(28, 28, 44, 0.85);
+  background: var(--glass-hover-bg);
   border-color: rgba(255, 89, 135, 0.4);
   transform: translateY(-4px);
   box-shadow: 0 12px 30px -10px rgba(255, 89, 135, 0.2);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--glass-pill-bg);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-pill-border);
 }
 
 .gradient-text {
+  background: linear-gradient(135deg, currentColor 30%, #ff5987 80%, #ff8da9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .gradient-text {
   background: linear-gradient(135deg, #ffffff 30%, #ff5987 80%, #ff8da9 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -99,13 +128,23 @@ body {
 .bg-grid-pattern {
   background-size: 40px 40px;
   background-image: 
+    linear-gradient(to right, rgba(128, 128, 128, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 128, 0.07) 1px, transparent 1px);
+}
+
+.dark .bg-grid-pattern {
+  background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
 .bg-dots-pattern {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(128, 128, 128, 0.15) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+.dark .bg-dots-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
 }
 
 /* Hide scrollbar for clean tab carousels */

@@ -20,6 +20,7 @@ import {
   Lock
 } from "lucide-react";
 import { SITE_CONFIG, SERVICES } from "@/data/site-data";
+import { useTheme } from "@/context/ThemeContext";
 
 interface FooterProps {
   onOpenLegal?: (type: "privacy" | "terms" | "security") => void;
@@ -28,6 +29,7 @@ interface FooterProps {
 export default function Footer({ onOpenLegal }: FooterProps) {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const { theme, mounted } = useTheme();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,8 +37,12 @@ export default function Footer({ onOpenLegal }: FooterProps) {
     setSubscribed(true);
   };
 
+  const logoSrc = mounted && theme === "light" 
+    ? "/logo/webiz-dark-logo.png" 
+    : "/logo/webiz-white-logo.png";
+
   return (
-    <footer className="bg-[#050508] border-t border-white/[0.08] text-slate-400 text-xs sm:text-sm relative overflow-hidden">
+    <footer className="bg-slate-900 border-t border-slate-800 dark:bg-[#050508] dark:border-white/[0.08] text-slate-400 text-xs sm:text-sm relative overflow-hidden transition-colors duration-300">
       {/* Background Subtle Glow */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-brand-pink/5 rounded-full blur-[140px] pointer-events-none" />
 
@@ -48,7 +54,7 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block relative w-44 h-10 mb-2">
               <Image
-                src="/logo/webiz-white-logo.png"
+                src={logoSrc}
                 alt="Webiz Square Logo"
                 fill
                 className="object-contain"
