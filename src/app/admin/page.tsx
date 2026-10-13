@@ -104,10 +104,16 @@ export interface PageItem {
   id: string;
   title: string;
   slug: string;
+  heroBadge?: string;
   heroHeadline: string;
+  heroSubheadline?: string;
+  primaryCtaText?: string;
+  primaryCtaLink?: string;
+  seoTitle: string;
+  metaDescription?: string;
   status: "Published" | "Draft";
   lastModified: string;
-  seoTitle: string;
+  layoutBlocks?: string[];
 }
 
 export interface LocationItem {
@@ -195,16 +201,156 @@ export interface AdminUser {
 
 // Initial Default Data
 const DEFAULT_PAGES: PageItem[] = [
-  { id: "page-1", title: "Home", slug: "/", heroHeadline: "Innovating Code. Engineering Global Digital Growth.", status: "Published", lastModified: "2026-04-10", seoTitle: "Webiz Square | Premier Web & Custom Software Agency" },
-  { id: "page-2", title: "About Us", slug: "/about", heroHeadline: "Pioneering Elite Digital Engineering Since Day One", status: "Published", lastModified: "2026-04-08", seoTitle: "About Webiz Square | Our Team & Engineering Philosophy" },
-  { id: "page-3", title: "Services", slug: "/services", heroHeadline: "Comprehensive Full-Cycle Digital Engineering Services", status: "Published", lastModified: "2026-04-09", seoTitle: "Enterprise IT & Web Services | Webiz Square" },
-  { id: "page-4", title: "Portfolio / Case Studies", slug: "/portfolios", heroHeadline: "Proven Digital Transformations & Measured Results", status: "Published", lastModified: "2026-04-06", seoTitle: "Client Case Studies & Showcases | Webiz Square" },
-  { id: "page-5", title: "Products Suite", slug: "/products", heroHeadline: "Proprietary Software Systems Built for Scalability", status: "Published", lastModified: "2026-04-05", seoTitle: "Webiz Square One & Bachat Gat SaaS Products" },
-  { id: "page-6", title: "ERP Subscription", slug: "/erp-subscription", heroHeadline: "Predictable, High-ROI Enterprise ERP Deployments", status: "Published", lastModified: "2026-04-02", seoTitle: "ERP Software Subscription Pricing & Modules" },
-  { id: "page-7", title: "Careers", slug: "/career", heroHeadline: "Build the Future of Web & Enterprise Engineering", status: "Published", lastModified: "2026-04-07", seoTitle: "Careers & Open Engineering Positions | Webiz Square" },
-  { id: "page-8", title: "Contact", slug: "/contact", heroHeadline: "Let's Engineer Your Next Competitive Advantage", status: "Published", lastModified: "2026-04-10", seoTitle: "Contact Webiz Square | Schedule a Consultation" },
-  { id: "page-9", title: "Privacy Policy", slug: "/privacy-policy", heroHeadline: "Data Protection & Privacy Commitment (DPDP & GDPR)", status: "Published", lastModified: "2026-03-20", seoTitle: "Privacy Policy | Webiz Square Software Solutions" },
-  { id: "page-10", title: "Terms & Conditions", slug: "/terms-conditions", heroHeadline: "Professional Terms of Service & Client Engagement", status: "Published", lastModified: "2026-03-20", seoTitle: "Terms of Service | Webiz Square" },
+  { 
+    id: "page-1", 
+    title: "Home", 
+    slug: "/", 
+    heroBadge: "Transforming Ideas Into Scalable Digital Engines",
+    heroHeadline: "Innovating Code. Engineering Global Digital Growth.", 
+    heroSubheadline: "We engineer high-performance web applications, bespoke enterprise ERPs, cross-platform mobile apps, and high-ROI digital marketing engines built for speed and global scale.",
+    primaryCtaText: "Get a Proposal",
+    primaryCtaLink: "/contact",
+    status: "Published", 
+    lastModified: "2026-04-10", 
+    seoTitle: "Webiz Square | Premier Web & Custom Software Agency",
+    metaDescription: "Premier web and custom software agency in Nashik delivering enterprise Next.js portals, custom ERP systems, and mobile applications.",
+    layoutBlocks: ["Hero", "Client Logos", "Services Grid", "Portfolio Showcase", "SaaS Products", "Agile Process", "Testimonials", "FAQ Accordion"]
+  },
+  { 
+    id: "page-2", 
+    title: "About Us", 
+    slug: "/about", 
+    heroBadge: "Who We Are & What Drives Us",
+    heroHeadline: "Pioneering Elite Digital Engineering Since Day One", 
+    heroSubheadline: "Webiz Square Software Solutions LLP is an industry-recognized software engineering studio headquartered in Nashik, Maharashtra. We partner with ambitious startups and forward-thinking enterprises worldwide.",
+    primaryCtaText: "Partner With Us",
+    primaryCtaLink: "/contact",
+    status: "Published", 
+    lastModified: "2026-04-08", 
+    seoTitle: "About Webiz Square | Our Team & Engineering Philosophy",
+    metaDescription: "Discover Webiz Square's engineering team, mission, leadership, and digital transformation history.",
+    layoutBlocks: ["Hero", "Mission & Values", "Team Roster", "Milestone Timeline", "Certifications"]
+  },
+  { 
+    id: "page-3", 
+    title: "Services", 
+    slug: "/services", 
+    heroBadge: "Comprehensive Full-Cycle Capabilities",
+    heroHeadline: "Comprehensive Full-Cycle Digital Engineering Services", 
+    heroSubheadline: "Full-cycle digital product engineering tailored for global startups and growing enterprises. Explore our full suite of technical capabilities.",
+    primaryCtaText: "Request Service Consultation",
+    primaryCtaLink: "/contact",
+    status: "Published", 
+    lastModified: "2026-04-09", 
+    seoTitle: "Enterprise IT & Web Services | Webiz Square",
+    metaDescription: "Full-cycle software development: Next.js websites, ERP software, Flutter mobile apps, and cloud DevOps.",
+    layoutBlocks: ["Hero", "Services Directory", "Tech Stack Grid", "Client Testimonials", "Service FAQs"]
+  },
+  { 
+    id: "page-4", 
+    title: "Portfolio / Case Studies", 
+    slug: "/portfolios", 
+    heroBadge: "Measured Results & Verified Impact",
+    heroHeadline: "Proven Digital Transformations & Measured Results", 
+    heroSubheadline: "Explore real-world case studies demonstrating how our software solutions drove revenue, reduced operational bottlenecks, and accelerated time-to-market.",
+    primaryCtaText: "View Featured Case Study",
+    primaryCtaLink: "/portfolios/easyvendor",
+    status: "Published", 
+    lastModified: "2026-04-06", 
+    seoTitle: "Client Case Studies & Showcases | Webiz Square",
+    metaDescription: "Case studies showcasing enterprise web apps, mobile apps, and ERP systems built by Webiz Square.",
+    layoutBlocks: ["Hero", "Filterable Case Studies", "Performance Metrics", "Client Quotes"]
+  },
+  { 
+    id: "page-5", 
+    title: "Products Suite", 
+    slug: "/products", 
+    heroBadge: "Proprietary Software Systems",
+    heroHeadline: "Proprietary Software Systems Built for Scalability", 
+    heroSubheadline: "Explore Webiz Square One and Bachat Gat Online — enterprise-grade cloud software suites engineered for manufacturing, inventory, and micro-finance management.",
+    primaryCtaText: "Request Live Demo",
+    primaryCtaLink: "/contact",
+    status: "Published", 
+    lastModified: "2026-04-05", 
+    seoTitle: "Webiz Square One & Bachat Gat SaaS Products",
+    metaDescription: "Proprietary SaaS and ERP products engineered by Webiz Square for enterprise manufacturing and SHG banking.",
+    layoutBlocks: ["Hero", "Product Showcases", "Feature Breakdowns", "Pricing Matrices"]
+  },
+  { 
+    id: "page-6", 
+    title: "ERP Subscription", 
+    slug: "/erp-subscription", 
+    heroBadge: "Predictable, High-ROI Deployment",
+    heroHeadline: "Predictable, High-ROI Enterprise ERP Deployments", 
+    heroSubheadline: "Streamline multi-warehouse inventory, GST e-invoicing, procurement, and production planning with our modular cloud ERP subscription.",
+    primaryCtaText: "Calculate ERP Pricing",
+    primaryCtaLink: "/erp-subscription",
+    status: "Published", 
+    lastModified: "2026-04-02", 
+    seoTitle: "ERP Software Subscription Pricing & Modules",
+    metaDescription: "Predictable cloud ERP subscription plans for Indian manufacturers, exporters, and retail distributors.",
+    layoutBlocks: ["Hero", "Module Matrix", "ROI Calculator", "Implementation SLA"]
+  },
+  { 
+    id: "page-7", 
+    title: "Careers", 
+    slug: "/career", 
+    heroBadge: "Join Our Engineering Team",
+    heroHeadline: "Build the Future of Web & Enterprise Engineering", 
+    heroSubheadline: "We are always looking for curious engineers, designers, and problem solvers to join our team in Nashik or remote.",
+    primaryCtaText: "Browse Open Positions",
+    primaryCtaLink: "/career#openings",
+    status: "Published", 
+    lastModified: "2026-04-07", 
+    seoTitle: "Careers & Open Engineering Positions | Webiz Square",
+    metaDescription: "Explore engineering, design, and product job openings at Webiz Square in Nashik and hybrid.",
+    layoutBlocks: ["Hero", "Company Culture", "Open Positions", "Application Form"]
+  },
+  { 
+    id: "page-8", 
+    title: "Contact", 
+    slug: "/contact", 
+    heroBadge: "Let's Start a Conversation",
+    heroHeadline: "Let's Engineer Your Next Competitive Advantage", 
+    heroSubheadline: "Have an ambitious project or want to modernize legacy software? Speak directly with our lead software architects today.",
+    primaryCtaText: "Schedule Technical Consultation",
+    primaryCtaLink: "/contact",
+    status: "Published", 
+    lastModified: "2026-04-10", 
+    seoTitle: "Contact Webiz Square | Schedule a Consultation",
+    metaDescription: "Get in touch with Webiz Square Software Solutions in Nashik, Maharashtra. Call, email, or schedule a consultation.",
+    layoutBlocks: ["Hero", "Contact Form", "Office Locations", "Direct WhatsApp SLA"]
+  },
+  { 
+    id: "page-9", 
+    title: "Privacy Policy", 
+    slug: "/privacy-policy", 
+    heroBadge: "DPDP Act 2023 & GDPR Compliant",
+    heroHeadline: "Data Protection & Privacy Commitment (DPDP & GDPR)", 
+    heroSubheadline: "Our statutory commitments to data privacy, client source code confidentiality, and Indian DPDP Act 2023 compliance.",
+    primaryCtaText: "Contact Grievance Officer",
+    primaryCtaLink: "/privacy-policy",
+    status: "Published", 
+    lastModified: "2026-03-20", 
+    seoTitle: "Privacy Policy | Webiz Square Software Solutions",
+    metaDescription: "Privacy policy and DPDP Act compliance documentation for Webiz Square Software Solutions LLP.",
+    layoutBlocks: ["Hero", "Policy Sections", "Grievance Contact Details"]
+  },
+  { 
+    id: "page-10", 
+    title: "Terms & Conditions", 
+    slug: "/terms-conditions", 
+    heroBadge: "Contractual Agreements & SLAs",
+    heroHeadline: "Professional Terms of Service & Client Engagement", 
+    heroSubheadline: "Governing software development contracts, milestone deliverables, warranty periods, and 100% intellectual property transfers.",
+    primaryCtaText: "Read SLA Terms",
+    primaryCtaLink: "/terms-conditions",
+    status: "Published", 
+    lastModified: "2026-03-20", 
+    seoTitle: "Terms of Service | Webiz Square",
+    metaDescription: "Contractual terms of service, milestone deliverables, warranty, and code ownership policies for Webiz Square.",
+    layoutBlocks: ["Hero", "Contract Terms", "Dispute Resolution", "Legal Entity"]
+  },
 ];
 
 const DEFAULT_LOCATIONS: LocationItem[] = [
@@ -3313,7 +3459,7 @@ export default function AdminDashboardPage() {
       {/* 2. PAGE EDIT MODAL */}
       {editingPage && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
               <div>
                 <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
@@ -3344,66 +3490,209 @@ export default function AdminDashboardPage() {
             <form onSubmit={(e) => {
               e.preventDefault();
               let updated: PageItem[];
+              const pageToSave = {
+                ...editingPage,
+                lastModified: new Date().toISOString().slice(0, 10),
+              };
               if (isNewPage) {
-                updated = [editingPage, ...pagesList];
-                showNotification(`Added page: ${editingPage.title}`);
+                updated = [pageToSave, ...pagesList];
+                showNotification(`Added page: ${pageToSave.title}`);
+                logActivity(`Created new page template: ${pageToSave.title}`);
               } else {
-                updated = pagesList.map(p => p.id === editingPage.id ? editingPage : p);
-                showNotification(`Saved page: ${editingPage.title}`);
+                updated = pagesList.map(p => p.id === pageToSave.id ? pageToSave : p);
+                showNotification(`Saved page: ${pageToSave.title}`);
+                logActivity(`Updated page content: ${pageToSave.title}`);
               }
               setPagesList(updated);
               localStorage.setItem("admin_pages", JSON.stringify(updated));
               setEditingPage(null);
             }} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Page Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={editingPage.title}
-                  onChange={(e) => setEditingPage({ ...editingPage, title: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block font-bold text-slate-700 dark:text-slate-300">Route Slug *</label>
-                  <Link
-                    href={editingPage.slug}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-brand-pink hover:underline flex items-center space-x-1"
-                  >
-                    <span>Open {editingPage.slug}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
+              
+              {/* Row 1: Title & Slug */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Page Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPage.title}
+                    onChange={(e) => setEditingPage({ ...editingPage, title: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
                 </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300">Route Slug *</label>
+                    <Link
+                      href={editingPage.slug}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-brand-pink hover:underline flex items-center space-x-1"
+                    >
+                      <span>Open {editingPage.slug}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={editingPage.slug}
+                    onChange={(e) => setEditingPage({ ...editingPage, slug: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+              </div>
+
+              {/* Row 2: Hero Pill Badge & Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hero Pill Tagline / Badge</label>
+                  <input
+                    type="text"
+                    value={editingPage.heroBadge || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, heroBadge: e.target.value })}
+                    placeholder="e.g. Transforming Ideas Into Scalable Digital Engines"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Publish Status</label>
+                  <select
+                    value={editingPage.status}
+                    onChange={(e) => setEditingPage({ ...editingPage, status: e.target.value as "Published" | "Draft" })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  >
+                    <option value="Published">Published (Live)</option>
+                    <option value="Draft">Draft (Internal)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 3: Hero Headline */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hero Headline Banner *</label>
                 <input
                   type="text"
                   required
-                  value={editingPage.slug}
-                  onChange={(e) => setEditingPage({ ...editingPage, slug: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hero Headline Banner</label>
-                <input
-                  type="text"
                   value={editingPage.heroHeadline}
                   onChange={(e) => setEditingPage({ ...editingPage, heroHeadline: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-white/10">
+              {/* Row 4: Hero Sub-Headline */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Hero Intro Paragraph / Subtitle</label>
+                <textarea
+                  rows={2}
+                  value={editingPage.heroSubheadline || ""}
+                  onChange={(e) => setEditingPage({ ...editingPage, heroSubheadline: e.target.value })}
+                  placeholder="Primary explanatory paragraph displayed directly below the main hero title..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                />
+              </div>
+
+              {/* Row 5: Primary CTA Button */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Button Label</label>
+                  <input
+                    type="text"
+                    value={editingPage.primaryCtaText || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, primaryCtaText: e.target.value })}
+                    placeholder="e.g. Get a Proposal"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Destination Link</label>
+                  <input
+                    type="text"
+                    value={editingPage.primaryCtaLink || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, primaryCtaLink: e.target.value })}
+                    placeholder="e.g. /contact"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Row 6: SEO Metadata */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+                <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Search Engine Optimization (SEO)</span>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Meta Title Tag</label>
+                  <input
+                    type="text"
+                    value={editingPage.seoTitle || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, seoTitle: e.target.value })}
+                    placeholder="e.g. Webiz Square | Premier Web & Custom Software Agency"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Meta Description</label>
+                  <textarea
+                    rows={2}
+                    value={editingPage.metaDescription || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, metaDescription: e.target.value })}
+                    placeholder="Summary snippet displayed on Google search results (150-160 characters)..."
+                    className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+              </div>
+
+              {/* Row 7: Layout Blocks */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Page Builder Blocks Included
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    "Hero Banner", 
+                    "Client Logo Ticker", 
+                    "Services Capabilities Grid", 
+                    "Portfolio Showcases", 
+                    "Proprietary SaaS Spotlight", 
+                    "Agile 5-Step Lifecycle", 
+                    "Why Choose Us Matrix", 
+                    "Client Testimonials", 
+                    "FAQ Accordion", 
+                    "Contact Form"
+                  ].map(block => {
+                    const activeBlocks = editingPage.layoutBlocks || [];
+                    const isSelected = activeBlocks.includes(block);
+                    return (
+                      <button
+                        type="button"
+                        key={block}
+                        onClick={() => {
+                          const updated = isSelected 
+                            ? activeBlocks.filter(b => b !== block) 
+                            : [...activeBlocks, block];
+                          setEditingPage({ ...editingPage, layoutBlocks: updated });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-brand-pink/15 text-brand-pink border-brand-pink/40 shadow-sm"
+                            : "bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-300"
+                        }`}
+                      >
+                        {isSelected ? "✓ " : "+ "}{block}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Footer Actions */}
+              <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
                 <Link
                   href={editingPage.slug}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 transition-colors"
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5 text-brand-pink" />
                   <span>Open Live Page</span>
@@ -3411,7 +3700,7 @@ export default function AdminDashboardPage() {
                 </Link>
                 <div className="flex items-center space-x-2">
                   <button type="button" onClick={() => setEditingPage(null)} className="px-4 py-2 text-slate-500 cursor-pointer">Cancel</button>
-                  <button type="submit" className="px-5 py-2 rounded-xl bg-brand-pink text-white font-bold cursor-pointer">Save Page</button>
+                  <button type="submit" className="px-6 py-2 rounded-xl bg-brand-pink text-white font-bold cursor-pointer hover:shadow-brand-glow transition-all">Save Page</button>
                 </div>
               </div>
             </form>
