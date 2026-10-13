@@ -140,10 +140,10 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                   <ChevronDown className={`w-4 h-4 ml-1.5 transition-transform duration-200 ${servicesDropdownOpen ? "rotate-180 text-brand-pink" : "text-slate-500 dark:text-slate-400"}`} />
                 </Link>
 
-                {/* Mega Menu Popup with Resolved Background & Theme Styling */}
+                {/* Mega Menu Popup with 100% Solid Non-Transparent Background */}
                 {servicesDropdownOpen && (
                   <div className="absolute top-full -left-20 w-[640px] pt-3 animate-in fade-in slide-in-from-top-2 duration-200 z-50">
-                    <div className="p-5 rounded-2xl shadow-2xl border border-slate-200/90 dark:border-white/[0.12] bg-white/95 dark:bg-[#0c0c14]/95 backdrop-blur-2xl transition-colors duration-200">
+                    <div className="p-5 rounded-2xl shadow-2xl border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#0c0c16] transition-colors duration-200">
                       {/* Submenu Top Header */}
                       <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
                         <span className="text-xs font-semibold uppercase tracking-wider text-brand-pink flex items-center">
@@ -166,9 +166,9 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                             key={s.id}
                             href={`/services/${s.slug}`}
                             onClick={() => setServicesDropdownOpen(false)}
-                            className="flex items-start p-3 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/[0.05] border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08] transition-all duration-200 group/item bg-slate-50/50 dark:bg-transparent"
+                            className="flex items-start p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08] transition-all duration-200 group/item bg-slate-50 dark:bg-[#121222]"
                           >
-                            <div className="p-2 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] group-hover/item:border-brand-pink/50 group-hover/item:bg-brand-pink/10 transition-colors mr-3 mt-0.5">
+                            <div className="p-2 rounded-lg bg-white dark:bg-[#18182c] border border-slate-200 dark:border-white/[0.08] group-hover/item:border-brand-pink/50 group-hover/item:bg-brand-pink/10 transition-colors mr-3 mt-0.5 shrink-0">
                               {serviceIcons[s.iconName] || <Globe className="w-4 h-4 text-brand-pink" />}
                             </div>
                             <div>
@@ -184,7 +184,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                       </div>
 
                       {/* Mega Menu Footer Banner */}
-                      <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between bg-slate-100/70 dark:bg-white/[0.02] -mx-5 -mb-5 p-4 rounded-b-2xl">
+                      <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between bg-slate-100 dark:bg-[#111122] -mx-5 -mb-5 p-4 rounded-b-2xl">
                         <div className="flex items-center space-x-2">
                           <span className="text-xs text-slate-700 dark:text-slate-300">Need a bespoke architecture plan?</span>
                         </div>
@@ -324,7 +324,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-slate-200 dark:border-white/[0.1] bg-white/98 dark:bg-[#090910]/98 backdrop-blur-xl px-4 pt-4 pb-6 space-y-3 mt-3 animate-in slide-in-from-top-4 duration-300 shadow-2xl">
+          <div className="lg:hidden border-b border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#0c0c16] px-4 pt-4 pb-6 space-y-3 mt-3 animate-in slide-in-from-top-4 duration-300 shadow-2xl">
             <div className="grid grid-cols-1 gap-1">
               <Link
                 href="/"
