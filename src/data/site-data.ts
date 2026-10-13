@@ -353,6 +353,43 @@ export const SITE_CONFIG = {
   ]
 };
 
+export interface HeaderNavItem {
+  id: string;
+  label: string;
+  href: string;
+  isMegaMenu?: boolean;
+  badge?: string;
+  enabled: boolean;
+}
+
+export interface FooterNavItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export const DEFAULT_HEADER_NAV: HeaderNavItem[] = [
+  { id: "nav-home", label: "Home", href: "/", enabled: true },
+  { id: "nav-services", label: "Services", href: "/services", isMegaMenu: true, enabled: true },
+  { id: "nav-portfolio", label: "Portfolio", href: "/portfolios", enabled: true },
+  { id: "nav-products", label: "Products", href: "/products", badge: "ERP", enabled: true },
+  { id: "nav-about", label: "About", href: "/about", enabled: true },
+  { id: "nav-blogs", label: "Blogs", href: "/blogs", enabled: true },
+  { id: "nav-careers", label: "Careers", href: "/career", enabled: true },
+  { id: "nav-contact", label: "Contact", href: "/contact", enabled: true },
+];
+
+export const DEFAULT_FOOTER_NAV: FooterNavItem[] = [
+  { id: "fn-products", label: "Webiz Square One ERP", href: "/products" },
+  { id: "fn-portfolios", label: "Case Studies & Work", href: "/portfolios" },
+  { id: "fn-about", label: "About Our Studio", href: "/about" },
+  { id: "fn-blogs", label: "Tech Blog & Guides", href: "/blogs" },
+  { id: "fn-careers", label: "Career Openings", href: "/career" },
+  { id: "fn-erp", label: "ERP Pricing Plans", href: "/erp-subscription" },
+  { id: "fn-contact", label: "Contact Solutions Team", href: "/contact" },
+  { id: "fn-admin", label: "Admin Dashboard", href: "/admin" },
+];
+
 export const SERVICES: ServiceItem[] = [
   {
     id: "web-dev",

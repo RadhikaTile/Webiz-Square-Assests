@@ -19,7 +19,7 @@ import {
   FileText,
   Lock
 } from "lucide-react";
-import { SITE_CONFIG, SERVICES, LOCATIONS } from "@/data/site-data";
+import { SITE_CONFIG, SERVICES, LOCATIONS, DEFAULT_FOOTER_NAV, FooterNavItem } from "@/data/site-data";
 import { useTheme } from "@/context/ThemeContext";
 
 interface FooterProps {
@@ -36,6 +36,7 @@ export default function Footer({ onOpenLegal }: FooterProps) {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [customPages, setCustomPages] = useState<CustomPageItem[]>([]);
+  const [footerNav, setFooterNav] = useState<FooterNavItem[]>(DEFAULT_FOOTER_NAV);
   const [footerGlobals, setFooterGlobals] = useState({
     siteName: SITE_CONFIG.name,
     phone: SITE_CONFIG.phoneDisplay,
@@ -56,6 +57,9 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           email: parsed.email || prev.email,
           address: parsed.address || prev.address,
         }));
+        if (parsed.footerNavItems && Array.isArray(parsed.footerNavItems)) {
+          setFooterNav(parsed.footerNavItems);
+        }
       }
 
       const savedPages = localStorage.getItem("admin_pages");
@@ -217,41 +221,16 @@ export default function Footer({ onOpenLegal }: FooterProps) {
               Company & Hub
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <Link href="/products" className="hover:text-brand-pink transition-colors">
-                  Webiz Square One ERP
-                </Link>
-              </li>
-              <li>
-                <Link href="/portfolios" className="hover:text-brand-pink transition-colors">
-                  Case Studies & Work
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-brand-pink transition-colors">
-                  About Our Studio
-                </Link>
-              </li>
-              <li>
-                <Link href="/blogs" className="hover:text-brand-pink transition-colors">
-                  Tech Blog & Guides
-                </Link>
-              </li>
-              <li>
-                <Link href="/career" className="hover:text-brand-pink transition-colors">
-                  Career Openings
-                </Link>
-              </li>
-              <li>
-                <Link href="/erp-subscription" className="hover:text-brand-pink transition-colors">
-                  ERP Pricing Plans
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-brand-pink transition-colors">
-                  Contact Solutions Team
-                </Link>
-              </li>
+              {footerNav.map((item) => (
+                <li key={item.id}>
+                  <Link 
+                    href={item.href} 
+                    className={item.href === "/admin" ? "hover:text-brand-pink transition-colors text-brand-pink font-semibold" : "hover:text-brand-pink transition-colors"}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
               {customPages.map((page) => (
                 <li key={page.id}>
                   <Link href={page.slug} className="hover:text-brand-pink transition-colors">
@@ -259,11 +238,6 @@ export default function Footer({ onOpenLegal }: FooterProps) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/admin" className="hover:text-brand-pink transition-colors text-brand-pink font-semibold">
-                  Admin Dashboard
-                </Link>
-              </li>
             </ul>
           </div>
 

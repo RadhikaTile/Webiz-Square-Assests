@@ -15,6 +15,10 @@ import {
   CLIENT_LOGOS, 
   SITE_CONFIG,
   TEAM_MEMBERS,
+  DEFAULT_HEADER_NAV,
+  DEFAULT_FOOTER_NAV,
+  HeaderNavItem,
+  FooterNavItem,
   ServiceItem,
   PortfolioItem,
   BlogPost,
@@ -750,9 +754,11 @@ export default function AdminDashboardPage() {
     announcementEnabled: true,
     announcementText: "🚀 Discover Webiz Square One: Next-Gen Enterprise Inventory & GST ERP Software",
     announcementLink: "/products",
-    headerCtaText: "Get a Proposal",
+    headerCtaText: "Get a Quote",
     headerCtaLink: "/contact",
-    footerCopyright: `© ${new Date().getFullYear()} Webiz Square Software Solutions LLP. All rights reserved.`
+    footerCopyright: `© ${new Date().getFullYear()} Webiz Square Software Solutions LLP. All rights reserved.`,
+    headerNavItems: DEFAULT_HEADER_NAV,
+    footerNavItems: DEFAULT_FOOTER_NAV
   });
 
   // Recent Activity Log State
@@ -821,7 +827,15 @@ export default function AdminDashboardPage() {
       if (savedMarketing) setMarketingConfig(JSON.parse(savedMarketing));
 
       const savedGlobals = localStorage.getItem("admin_globals");
-      if (savedGlobals) setGlobalsConfig(JSON.parse(savedGlobals));
+      if (savedGlobals) {
+        const parsed = JSON.parse(savedGlobals);
+        setGlobalsConfig(prev => ({
+          ...prev,
+          ...parsed,
+          headerNavItems: parsed.headerNavItems && Array.isArray(parsed.headerNavItems) ? parsed.headerNavItems : DEFAULT_HEADER_NAV,
+          footerNavItems: parsed.footerNavItems && Array.isArray(parsed.footerNavItems) ? parsed.footerNavItems : DEFAULT_FOOTER_NAV,
+        }));
+      }
     } catch (e) {
       console.warn("Could not load stored admin state", e);
     } finally {
@@ -3225,6 +3239,233 @@ export default function AdminDashboardPage() {
                       type="text"
                       value={globalsConfig.address}
                       onChange={(e) => setGlobalsConfig({ ...globalsConfig, address: e.target.value })}
+                      className="w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink"
+                    />
+                  </div>
+                </div>
+
+                {/* Header Menu Items & CTA Button (Section 10.4) */}
+                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.08]">
+                    <div>
+                      <span className="font-bold text-xs text-brand-pink flex items-center">
+                        <Compass className="w-4 h-4 mr-1.5" />
+                        Header Menu Items & Mega-Menu
+                      </span>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Add, reorder, or toggle menu items and configure the header CTA button.
+                      </p>
+                    </div>
+                    {canManageSettings && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItem: HeaderNavItem = {
+                            id: `nav-${Date.now()}`,
+                            label: "New Page",
+                            href: "/new-page",
+                            enabled: true,
+                          };
+                          setGlobalsConfig({
+                            ...globalsConfig,
+                            headerNavItems: [...(globalsConfig.headerNavItems || []), newItem],
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-brand-pink/10 hover:bg-brand-pink text-brand-pink hover:text-white text-xs font-bold transition-all flex items-center cursor-pointer border border-brand-pink/30"
+                      >
+                        <Plus className="w-3.5 h-3.5 mr-1" />
+                        <span>Add Nav Item</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Header CTA Button Controls */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-white dark:bg-[#12121e] border border-slate-200 dark:border-white/[0.06]">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Header CTA Button Text</label>
+                      <input
+                        type="text"
+                        value={globalsConfig.headerCtaText || "Get a Quote"}
+                        onChange={(e) => setGlobalsConfig({ ...globalsConfig, headerCtaText: e.target.value })}
+                        className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Header CTA Action / Link</label>
+                      <input
+                        type="text"
+                        value={globalsConfig.headerCtaLink || "/contact"}
+                        onChange={(e) => setGlobalsConfig({ ...globalsConfig, headerCtaLink: e.target.value })}
+                        className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Nav Items List */}
+                  <div className="space-y-2">
+                    {(globalsConfig.headerNavItems || []).map((item, idx) => (
+                      <div key={item.id} className="p-3 rounded-xl bg-white dark:bg-[#12121e] border border-slate-200 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <span className="text-[10px] font-medium text-slate-400 block mb-0.5">Label</span>
+                            <input
+                              type="text"
+                              value={item.label}
+                              onChange={(e) => {
+                                const updated = [...globalsConfig.headerNavItems];
+                                updated[idx] = { ...updated[idx], label: e.target.value };
+                                setGlobalsConfig({ ...globalsConfig, headerNavItems: updated });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs font-semibold focus:outline-none focus:border-brand-pink"
+                            />
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-medium text-slate-400 block mb-0.5">Target Link / URL</span>
+                            <input
+                              type="text"
+                              value={item.href}
+                              onChange={(e) => {
+                                const updated = [...globalsConfig.headerNavItems];
+                                updated[idx] = { ...updated[idx], href: e.target.value };
+                                setGlobalsConfig({ ...globalsConfig, headerNavItems: updated });
+                              }}
+                              className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink font-mono"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center space-x-3 shrink-0 pt-1 sm:pt-0">
+                          <label className="flex items-center space-x-1.5 cursor-pointer text-xs" title="Open services mega-menu on hover">
+                            <input
+                              type="checkbox"
+                              checked={!!item.isMegaMenu}
+                              onChange={(e) => {
+                                const updated = [...globalsConfig.headerNavItems];
+                                updated[idx] = { ...updated[idx], isMegaMenu: e.target.checked };
+                                setGlobalsConfig({ ...globalsConfig, headerNavItems: updated });
+                              }}
+                              className="rounded border-slate-300 text-brand-pink focus:ring-brand-pink w-3.5 h-3.5"
+                            />
+                            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">MegaMenu</span>
+                          </label>
+
+                          <label className="flex items-center space-x-1.5 cursor-pointer text-xs">
+                            <input
+                              type="checkbox"
+                              checked={item.enabled}
+                              onChange={(e) => {
+                                const updated = [...globalsConfig.headerNavItems];
+                                updated[idx] = { ...updated[idx], enabled: e.target.checked };
+                                setGlobalsConfig({ ...globalsConfig, headerNavItems: updated });
+                              }}
+                              className="rounded border-slate-300 text-brand-pink focus:ring-brand-pink w-3.5 h-3.5"
+                            />
+                            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Visible</span>
+                          </label>
+
+                          {canManageSettings && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = globalsConfig.headerNavItems.filter((_, i) => i !== idx);
+                                setGlobalsConfig({ ...globalsConfig, headerNavItems: updated });
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-colors"
+                              title="Delete nav item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Footer Navigation & Legal Disclosures (Section 10.4) */}
+                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-white/[0.08]">
+                    <div>
+                      <span className="font-bold text-xs text-brand-pink flex items-center">
+                        <Layers className="w-4 h-4 mr-1.5" />
+                        Footer Navigation & Company Column
+                      </span>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Manage links displayed in the Footer &quot;Company &amp; Hub&quot; column.
+                      </p>
+                    </div>
+                    {canManageSettings && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItem: FooterNavItem = {
+                            id: `fn-${Date.now()}`,
+                            label: "New Page",
+                            href: "/new-page",
+                          };
+                          setGlobalsConfig({
+                            ...globalsConfig,
+                            footerNavItems: [...(globalsConfig.footerNavItems || []), newItem],
+                          });
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-brand-pink/10 hover:bg-brand-pink text-brand-pink hover:text-white text-xs font-bold transition-all flex items-center cursor-pointer border border-brand-pink/30"
+                      >
+                        <Plus className="w-3.5 h-3.5 mr-1" />
+                        <span>Add Footer Link</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    {(globalsConfig.footerNavItems || []).map((item, idx) => (
+                      <div key={item.id} className="p-3 rounded-xl bg-white dark:bg-[#12121e] border border-slate-200 dark:border-white/[0.06] flex items-center justify-between gap-3">
+                        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={item.label}
+                            placeholder="Link Label"
+                            onChange={(e) => {
+                              const updated = [...globalsConfig.footerNavItems];
+                              updated[idx] = { ...updated[idx], label: e.target.value };
+                              setGlobalsConfig({ ...globalsConfig, footerNavItems: updated });
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs font-semibold focus:outline-none focus:border-brand-pink"
+                          />
+                          <input
+                            type="text"
+                            value={item.href}
+                            placeholder="/link-url"
+                            onChange={(e) => {
+                              const updated = [...globalsConfig.footerNavItems];
+                              updated[idx] = { ...updated[idx], href: e.target.value };
+                              setGlobalsConfig({ ...globalsConfig, footerNavItems: updated });
+                            }}
+                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink font-mono"
+                          />
+                        </div>
+                        {canManageSettings && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = globalsConfig.footerNavItems.filter((_, i) => i !== idx);
+                              setGlobalsConfig({ ...globalsConfig, footerNavItems: updated });
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-colors shrink-0"
+                            title="Delete footer link"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Footer Copyright Line</label>
+                    <input
+                      type="text"
+                      value={globalsConfig.footerCopyright || `© ${new Date().getFullYear()} Webiz Square Software Solutions LLP. All rights reserved.`}
+                      onChange={(e) => setGlobalsConfig({ ...globalsConfig, footerCopyright: e.target.value })}
                       className="w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs focus:outline-none focus:border-brand-pink"
                     />
                   </div>
