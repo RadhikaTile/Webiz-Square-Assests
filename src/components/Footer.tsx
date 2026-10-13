@@ -259,21 +259,31 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           </div>
 
           <div className="flex items-center space-x-6">
-            <button
-              type="button"
-              onClick={() => onOpenLegal && onOpenLegal("privacy")}
+            <Link
+              href="/privacy-policy"
+              onClick={(e) => {
+                if (onOpenLegal) {
+                  e.preventDefault();
+                  onOpenLegal("privacy");
+                }
+              }}
               className="hover:text-brand-pink transition-colors cursor-pointer flex items-center space-x-1"
             >
               <span>Privacy Policy</span>
-            </button>
+            </Link>
             <span>•</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal && onOpenLegal("terms")}
+            <Link
+              href="/terms-conditions"
+              onClick={(e) => {
+                if (onOpenLegal) {
+                  e.preventDefault();
+                  onOpenLegal("terms");
+                }
+              }}
               className="hover:text-brand-pink transition-colors cursor-pointer flex items-center space-x-1"
             >
               <span>Terms & Conditions</span>
-            </button>
+            </Link>
             <span>•</span>
             <button
               type="button"

@@ -1594,10 +1594,13 @@ export default function AdminDashboardPage() {
                           <Link
                             href={`/services/${svc.slug}`}
                             target="_blank"
+                            rel="noopener noreferrer"
                             title="Preview on Live Site"
-                            className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm"
+                            className="px-3 py-1.5 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-all"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                            <span>Preview</span>
+                            <ExternalLink className="w-3 h-3 opacity-60" />
                           </Link>
                           {canEditContent && (
                             <>
@@ -1665,25 +1668,48 @@ export default function AdminDashboardPage() {
 
                   <div className="grid grid-cols-1 gap-3">
                     {pagesList.map(page => (
-                      <div key={page.id} className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 flex items-center justify-between">
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <h4 className="font-bold text-slate-900 dark:text-white text-sm">{page.title}</h4>
-                            <span className="text-[10px] px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-white/[0.05] text-brand-pink">
+                      <div key={page.id} className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 flex items-center justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                            <Link
+                              href={page.slug}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold text-slate-900 dark:text-white text-sm hover:text-brand-pink transition-colors flex items-center space-x-1.5 group"
+                              title={`Open live page: ${page.slug}`}
+                            >
+                              <span>{page.title}</span>
+                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-pink transition-colors" />
+                            </Link>
+                            <Link
+                              href={page.slug}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[10px] px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-white/[0.05] text-brand-pink hover:bg-brand-pink/10 transition-colors"
+                              title={`Open live page: ${page.slug}`}
+                            >
                               {page.slug}
-                            </span>
+                            </Link>
                             <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">
                               {page.status}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
                             Headline: &ldquo;{page.heroHeadline}&rdquo; • Last Mod: {page.lastModified}
                           </p>
                         </div>
 
-                        <div className="flex items-center space-x-2">
-                          <Link href={page.slug} target="_blank" className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300">
-                            <Eye className="w-4 h-4" />
+                        <div className="flex items-center space-x-2 shrink-0">
+                          <Link
+                            href={page.slug}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-brand-pink hover:border-brand-pink/30 text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-all"
+                            title={`Open live page: ${page.slug}`}
+                          >
+                            <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                            <span>View Page</span>
+                            <ExternalLink className="w-3 h-3 opacity-60" />
                           </Link>
                           {canEditContent && (
                             <button
@@ -1691,9 +1717,10 @@ export default function AdminDashboardPage() {
                                 setIsNewPage(false);
                                 setEditingPage({ ...page });
                               }}
-                              className="px-3 py-1.5 rounded-xl bg-brand-pink text-white text-xs font-bold"
+                              className="px-3.5 py-1.5 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center space-x-1 cursor-pointer"
                             >
-                              Edit Page
+                              <Edit3 className="w-3.5 h-3.5 mr-1" />
+                              <span>Edit Page</span>
                             </button>
                           )}
                         </div>
@@ -1813,14 +1840,29 @@ export default function AdminDashboardPage() {
                             <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{port.categoryLabel}</span>
                             <span className="text-[10px] text-slate-500">{port.client}</span>
                           </div>
-                          <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1">{port.title}</h4>
+                          <Link
+                            href={`/portfolios/${port.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-slate-900 dark:text-white text-sm mt-1 hover:text-brand-pink transition-colors flex items-center space-x-1 group"
+                          >
+                            <span>{port.title}</span>
+                            <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-brand-pink transition-colors" />
+                          </Link>
                           <span className="text-[11px] text-emerald-500 font-semibold block mt-0.5">{port.metrics}</span>
                           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">{port.description}</p>
                         </div>
 
                         <div className="flex justify-between items-center pt-4 mt-4 border-t border-slate-200 dark:border-white/[0.08]">
-                          <Link href={`/portfolios/${port.id}`} target="_blank" className="text-xs text-slate-600 dark:text-slate-400 hover:text-brand-pink flex items-center">
-                            <span>Preview</span> <ExternalLink className="w-3 h-3 ml-1" />
+                          <Link
+                            href={`/portfolios/${port.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-slate-600 dark:text-slate-400 hover:text-brand-pink flex items-center font-medium"
+                          >
+                            <Eye className="w-3.5 h-3.5 mr-1 text-brand-pink" />
+                            <span>View Showcase</span>
+                            <ExternalLink className="w-3 h-3 ml-1" />
                           </Link>
                           {canEditContent && (
                             <div className="flex items-center space-x-1.5">
@@ -1891,16 +1933,32 @@ export default function AdminDashboardPage() {
                   <div className="space-y-3">
                     {blogList.map(blog => (
                       <div key={blog.id} className="glass-panel p-5 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 flex items-center justify-between">
-                        <div className="flex-1">
+                        <div className="flex-1 mr-4">
                           <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">{blog.category}</span>
-                          <h3 className="font-bold text-slate-900 dark:text-white text-base mt-0.5">{blog.title}</h3>
+                          <Link
+                            href={`/blogs/${blog.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-bold text-slate-900 dark:text-white text-base mt-0.5 hover:text-brand-pink transition-colors flex items-center space-x-1.5 group"
+                          >
+                            <span>{blog.title}</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-pink transition-colors" />
+                          </Link>
                           <span className="text-xs text-slate-500 dark:text-slate-400">{blog.publishedAt} • {blog.readTime}</span>
                           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-2xl line-clamp-1">{blog.excerpt}</p>
                         </div>
 
-                        <div className="flex items-center space-x-2">
-                          <Link href={`/blogs/${blog.slug}`} target="_blank" className="p-2 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300">
-                            <Eye className="w-4 h-4" />
+                        <div className="flex items-center space-x-2 shrink-0">
+                          <Link
+                            href={`/blogs/${blog.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition-all"
+                            title="Open article in new tab"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                            <span>Read Post</span>
+                            <ExternalLink className="w-3 h-3 opacity-60" />
                           </Link>
                           {canEditContent && (
                             <>
@@ -3257,12 +3315,30 @@ export default function AdminDashboardPage() {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl space-y-5 my-8">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
-              <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
-                {isNewPage ? "Create Page" : `Edit Page: ${editingPage.title}`}
-              </h3>
-              <button onClick={() => setEditingPage(null)} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10">
-                <X className="w-5 h-5" />
-              </button>
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewPage ? "Create Page" : `Edit Page: ${editingPage.title}`}
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Route: <span className="font-mono text-brand-pink">{editingPage.slug}</span>
+                </p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Link
+                  href={editingPage.slug}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1.5 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1 shadow-sm transition-all"
+                  title="Open live page in new tab"
+                >
+                  <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                  <span>Preview Page</span>
+                  <ExternalLink className="w-3 h-3 opacity-60" />
+                </Link>
+                <button onClick={() => setEditingPage(null)} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={(e) => {
@@ -3291,13 +3367,24 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Route Slug *</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">Route Slug *</label>
+                  <Link
+                    href={editingPage.slug}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] text-brand-pink hover:underline flex items-center space-x-1"
+                  >
+                    <span>Open {editingPage.slug}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                </div>
                 <input
                   type="text"
                   required
                   value={editingPage.slug}
                   onChange={(e) => setEditingPage({ ...editingPage, slug: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono"
                 />
               </div>
 
@@ -3311,9 +3398,21 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-3 border-t border-slate-200 dark:border-white/10">
-                <button type="button" onClick={() => setEditingPage(null)} className="px-5 py-2 text-slate-500">Cancel</button>
-                <button type="submit" className="px-6 py-2 rounded-xl bg-brand-pink text-white font-bold">Save Page</button>
+              <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-white/10">
+                <Link
+                  href={editingPage.slug}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                  <span>Open Live Page</span>
+                  <ExternalLink className="w-3 h-3" />
+                </Link>
+                <div className="flex items-center space-x-2">
+                  <button type="button" onClick={() => setEditingPage(null)} className="px-4 py-2 text-slate-500 cursor-pointer">Cancel</button>
+                  <button type="submit" className="px-5 py-2 rounded-xl bg-brand-pink text-white font-bold cursor-pointer">Save Page</button>
+                </div>
               </div>
             </form>
           </div>
