@@ -19,7 +19,7 @@ import {
   FileText,
   Lock
 } from "lucide-react";
-import { SITE_CONFIG, SERVICES } from "@/data/site-data";
+import { SITE_CONFIG, SERVICES, LOCATIONS } from "@/data/site-data";
 import { useTheme } from "@/context/ThemeContext";
 
 interface FooterProps {
@@ -48,10 +48,10 @@ export default function Footer({ onOpenLegal }: FooterProps) {
 
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 mb-12">
           
-          {/* Col 1: Brand & Bio (4 cols) */}
-          <div className="lg:col-span-4 space-y-4">
+          {/* Col 1: Brand & Bio (3 cols) */}
+          <div className="lg:col-span-3 space-y-4">
             <Link href="/" className="inline-block relative w-44 h-10 mb-2">
               <Image
                 src={logoSrc}
@@ -150,7 +150,27 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             </ul>
           </div>
 
-          {/* Col 3: Products & Navigation (2 cols) */}
+          {/* Col 3: Regional Hubs (2 cols) */}
+          <div className="lg:col-span-2 space-y-3">
+            <h4 className="text-xs uppercase font-bold tracking-wider text-white mb-4">
+              Regional Hubs
+            </h4>
+            <ul className="space-y-2 text-xs">
+              {LOCATIONS.map((loc) => (
+                <li key={loc.id}>
+                  <Link
+                    href={`/locations/${loc.slug}`}
+                    className="hover:text-brand-pink transition-colors flex items-center group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/60 group-hover:bg-emerald-400 mr-2 transition-colors"></span>
+                    <span>{loc.city}, {loc.country.includes("Emirates") ? "UAE" : "IN"}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 4: Products & Navigation (2 cols) */}
           <div className="lg:col-span-2 space-y-3">
             <h4 className="text-xs uppercase font-bold tracking-wider text-white mb-4">
               Company & Hub
@@ -199,10 +219,10 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             </ul>
           </div>
 
-          {/* Col 4: Newsletter & Direct Inquiry (3 cols) */}
-          <div className="lg:col-span-3 space-y-4">
+          {/* Col 5: Newsletter & Direct Inquiry (2 cols) */}
+          <div className="lg:col-span-2 space-y-4">
             <h4 className="text-xs uppercase font-bold tracking-wider text-white mb-4">
-              Tech Insights Newsletter
+              Tech Insights
             </h4>
             <p className="text-xs text-slate-400">
               Subscribe to our monthly engineering bulletin covering Next.js, enterprise ERP architecture, and SEO strategies.

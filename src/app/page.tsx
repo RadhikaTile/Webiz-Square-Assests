@@ -13,6 +13,7 @@ import CostCalculator from "@/components/CostCalculator";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import FaqSection from "@/components/FaqSection";
 import CtaBanner from "@/components/CtaBanner";
+import BlogPreviewSection from "@/components/BlogPreviewSection";
 import Footer from "@/components/Footer";
 import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
@@ -61,6 +62,9 @@ export default function HomePage() {
 
       {/* Interactive Project Investment & Timeline Estimator */}
       <CostCalculator onOpenQuoteModal={handleOpenQuoteModal} />
+
+      {/* Latest Engineering & SEO Insights (Blog Preview) */}
+      <BlogPreviewSection />
 
       {/* Verified Client Testimonials & Social Proof (Automatic 3-Cards Slider) */}
       <TestimonialsSection />

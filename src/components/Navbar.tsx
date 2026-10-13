@@ -155,7 +155,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                           onClick={() => setServicesDropdownOpen(false)}
                           className="text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center transition-colors"
                         >
-                          View all 8 services <ArrowRight className="w-3 h-3 ml-1" />
+                          View all {SERVICES.length} services <ArrowRight className="w-3 h-3 ml-1" />
                         </Link>
                       </div>
 

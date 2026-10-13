@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { SITE_CONFIG, SERVICES, PORTFOLIO_ITEMS, BLOG_POSTS } from "@/data/site-data";
+import { SITE_CONFIG, SERVICES, PORTFOLIO_ITEMS, BLOG_POSTS, LOCATIONS, BLOG_CATEGORIES } from "@/data/site-data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
@@ -82,6 +82,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  // Dynamic Location Hub pages
+  const locationRoutes: MetadataRoute.Sitemap = LOCATIONS.map((loc) => ({
+    url: `${baseUrl}/locations/${loc.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
   // Dynamic Portfolio / Case studies
   const portfolioRoutes: MetadataRoute.Sitemap = PORTFOLIO_ITEMS.map((item) => ({
     url: `${baseUrl}/portfolios/${item.id}`,
@@ -98,5 +106,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...portfolioRoutes, ...blogRoutes];
+  // Dynamic Blog Category archives
+  const categoryRoutes: MetadataRoute.Sitemap = BLOG_CATEGORIES.map((cat) => ({
+    url: `${baseUrl}/blogs/category/${cat.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.65,
+  }));
+
+  return [...staticRoutes, ...serviceRoutes, ...locationRoutes, ...portfolioRoutes, ...blogRoutes, ...categoryRoutes];
 }

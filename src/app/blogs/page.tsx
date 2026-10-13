@@ -17,12 +17,20 @@ export default function BlogsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  const categories = ["all", "Web Development", "Enterprise Software", "Technical SEO"];
+  const categories = [
+    "all",
+    "Business Strategy",
+    "UI/UX & Design",
+    "SEO & Digital Marketing",
+    "Web & App Development",
+    "ERP & Enterprise Software"
+  ];
 
   const filteredPosts = BLOG_POSTS.filter((post) => {
     const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "all" || post.category === selectedCategory;
+                          post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          post.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesCategory = selectedCategory === "all" || post.category.toLowerCase().includes(selectedCategory.toLowerCase());
     return matchesSearch && matchesCategory;
   });
 
