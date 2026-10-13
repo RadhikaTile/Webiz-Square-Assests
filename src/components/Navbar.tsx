@@ -53,6 +53,29 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const [globals, setGlobals] = useState({
+    announcementEnabled: true,
+    announcementText: "Q4 Enterprise Software & Web Development Booking Open",
+    announcementLink: "",
+    phone: SITE_CONFIG.phoneDisplay,
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("admin_globals");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        setGlobals((prev) => ({
+          ...prev,
+          announcementEnabled: parsed.announcementEnabled !== undefined ? parsed.announcementEnabled : prev.announcementEnabled,
+          announcementText: parsed.announcementText || prev.announcementText,
+          announcementLink: parsed.announcementLink || "",
+          phone: parsed.phone || prev.phone,
+        }));
+      }
+    } catch (e) {}
+  }, []);
+
   const logoSrc = mounted && theme === "light" 
     ? "/logo/webiz-dark-logo.png" 
     : "/logo/webiz-white-logo.png";
@@ -60,38 +83,46 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="w-full bg-gradient-to-r from-slate-100 via-rose-50 to-slate-100 dark:from-[#0d0d16] dark:via-[#1c1224] dark:to-[#0d0d16] border-b border-slate-200 dark:border-white/[0.06] py-2 px-4 text-xs text-slate-700 dark:text-slate-300 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-pink opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-pink"></span>
-            </span>
-            <span className="font-medium text-slate-900 dark:text-white">Q4 Enterprise Software & Web Development Booking Open</span>
-            <span className="hidden sm:inline-block text-slate-500 dark:text-slate-400">• Free Architecture Consultation</span>
-          </div>
+      {globals.announcementEnabled && (
+        <div className="w-full bg-gradient-to-r from-slate-100 via-rose-50 to-slate-100 dark:from-[#0d0d16] dark:via-[#1c1224] dark:to-[#0d0d16] border-b border-slate-200 dark:border-white/[0.06] py-2 px-4 text-xs text-slate-700 dark:text-slate-300 transition-colors duration-300">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-pink opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-pink"></span>
+              </span>
+              {globals.announcementLink ? (
+                <Link href={globals.announcementLink} className="font-medium text-slate-900 dark:text-white hover:text-brand-pink transition-colors">
+                  {globals.announcementText}
+                </Link>
+              ) : (
+                <span className="font-medium text-slate-900 dark:text-white">{globals.announcementText}</span>
+              )}
+              <span className="hidden sm:inline-block text-slate-500 dark:text-slate-400">• Free Architecture Consultation</span>
+            </div>
 
-          <div className="hidden md:flex items-center space-x-6 text-slate-600 dark:text-slate-400">
-            <a 
-              href={`tel:${SITE_CONFIG.phone.replace(/\s+/g, '')}`} 
-              className="flex items-center hover:text-slate-900 dark:hover:text-white transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 mr-1.5 text-brand-pink" />
-              <span>{SITE_CONFIG.phoneDisplay}</span>
-            </a>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <a 
-              href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20would%20like%20to%20discuss%20a%20project`}
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors flex items-center"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 inline-block"></span>
-              <span>WhatsApp Direct</span>
-            </a>
+            <div className="hidden md:flex items-center space-x-6 text-slate-600 dark:text-slate-400">
+              <a 
+                href={`tel:${globals.phone.replace(/\s+/g, '')}`} 
+                className="flex items-center hover:text-slate-900 dark:hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 mr-1.5 text-brand-pink" />
+                <span>{globals.phone}</span>
+              </a>
+              <span className="text-slate-300 dark:text-slate-600">|</span>
+              <a 
+                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20would%20like%20to%20discuss%20a%20project`}
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors flex items-center"
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 inline-block"></span>
+                <span>WhatsApp Direct</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Sticky Navbar */}
       <header

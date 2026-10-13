@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -26,10 +26,51 @@ interface FooterProps {
   onOpenLegal?: (type: "privacy" | "terms" | "security") => void;
 }
 
+interface CustomPageItem {
+  id: string;
+  title: string;
+  slug: string;
+}
+
 export default function Footer({ onOpenLegal }: FooterProps) {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [customPages, setCustomPages] = useState<CustomPageItem[]>([]);
+  const [footerGlobals, setFooterGlobals] = useState({
+    siteName: SITE_CONFIG.name,
+    phone: SITE_CONFIG.phoneDisplay,
+    email: SITE_CONFIG.email,
+    address: SITE_CONFIG.address,
+  });
   const { theme, mounted } = useTheme();
+
+  useEffect(() => {
+    try {
+      const savedGlobals = localStorage.getItem("admin_globals");
+      if (savedGlobals) {
+        const parsed = JSON.parse(savedGlobals);
+        setFooterGlobals((prev) => ({
+          ...prev,
+          siteName: parsed.siteName || prev.siteName,
+          phone: parsed.phone || prev.phone,
+          email: parsed.email || prev.email,
+          address: parsed.address || prev.address,
+        }));
+      }
+
+      const savedPages = localStorage.getItem("admin_pages");
+      if (savedPages) {
+        const parsedPages = JSON.parse(savedPages);
+        const builtInSlugs = new Set([
+          "/", "/services", "/portfolios", "/products", "/about", 
+          "/blogs", "/career", "/erp-subscription", "/contact", 
+          "/admin", "/privacy-policy", "/terms-conditions"
+        ]);
+        const custom = parsedPages.filter((p: any) => p.slug && !builtInSlugs.has(p.slug) && p.status !== "Draft");
+        setCustomPages(custom);
+      }
+    } catch (e) {}
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,18 +110,18 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             <div className="space-y-2.5 pt-2 text-xs text-slate-300">
               <div className="flex items-start space-x-2.5">
                 <MapPin className="w-4 h-4 text-brand-pink flex-shrink-0 mt-0.5" />
-                <span>{SITE_CONFIG.address}</span>
+                <span>{footerGlobals.address}</span>
               </div>
               <div className="flex items-center space-x-2.5">
                 <Phone className="w-4 h-4 text-brand-pink flex-shrink-0" />
-                <a href={`tel:${SITE_CONFIG.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
-                  {SITE_CONFIG.phoneDisplay}
+                <a href={`tel:${footerGlobals.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
+                  {footerGlobals.phone}
                 </a>
               </div>
               <div className="flex items-center space-x-2.5">
                 <Mail className="w-4 h-4 text-brand-pink flex-shrink-0" />
-                <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-white transition-colors">
-                  {SITE_CONFIG.email}
+                <a href={`mailto:${footerGlobals.email}`} className="hover:text-white transition-colors">
+                  {footerGlobals.email}
                 </a>
               </div>
               <div className="flex items-center space-x-2.5">
@@ -211,6 +252,13 @@ export default function Footer({ onOpenLegal }: FooterProps) {
                   Contact Solutions Team
                 </Link>
               </li>
+              {customPages.map((page) => (
+                <li key={page.id}>
+                  <Link href={page.slug} className="hover:text-brand-pink transition-colors">
+                    {page.title}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href="/admin" className="hover:text-brand-pink transition-colors text-brand-pink font-semibold">
                   Admin Dashboard
@@ -275,7 +323,7 @@ export default function Footer({ onOpenLegal }: FooterProps) {
         {/* Bottom Bar: Copyright & Interactive Legal Links */}
         <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <div suppressHydrationWarning>
-            © {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.
+            © {new Date().getFullYear()} {footerGlobals.siteName}. All rights reserved.
           </div>
 
           <div className="flex items-center space-x-6">
