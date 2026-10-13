@@ -1858,16 +1858,33 @@ export default function AdminDashboardPage() {
                             <ExternalLink className="w-3 h-3 opacity-60" />
                           </Link>
                           {canEditContent && (
-                            <button
-                              onClick={() => {
-                                setIsNewPage(false);
-                                setEditingPage({ ...page });
-                              }}
-                              className="px-3.5 py-1.5 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center space-x-1 cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5 mr-1" />
-                              <span>Edit Page</span>
-                            </button>
+                            <>
+                              <button
+                                onClick={() => {
+                                  setIsNewPage(false);
+                                  setEditingPage({ ...page });
+                                }}
+                                className="px-3.5 py-1.5 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center space-x-1 cursor-pointer"
+                              >
+                                <Edit3 className="w-3.5 h-3.5 mr-1" />
+                                <span>Edit Page</span>
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (confirm(`Are you sure you want to delete page: "${page.title}" (${page.slug})?`)) {
+                                    const updated = pagesList.filter(p => p.id !== page.id);
+                                    setPagesList(updated);
+                                    localStorage.setItem("admin_pages", JSON.stringify(updated));
+                                    showNotification(`Deleted page: ${page.title}`);
+                                    logActivity(`Deleted page template: ${page.title} (${page.slug})`);
+                                  }
+                                }}
+                                title={`Delete page: ${page.title}`}
+                                className="p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors cursor-pointer border border-red-500/20"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
                           )}
                         </div>
                       </div>
@@ -3688,16 +3705,37 @@ export default function AdminDashboardPage() {
 
               {/* Footer Actions */}
               <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
-                <Link
-                  href={editingPage.slug}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5 text-brand-pink" />
-                  <span>Open Live Page</span>
-                  <ExternalLink className="w-3 h-3" />
-                </Link>
+                <div className="flex items-center space-x-2">
+                  <Link
+                    href={editingPage.slug}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1.5 transition-colors"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                    <span>Open Live Page</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </Link>
+                  {!isNewPage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (confirm(`Are you sure you want to delete page: "${editingPage.title}" (${editingPage.slug})?`)) {
+                          const updated = pagesList.filter(p => p.id !== editingPage.id);
+                          setPagesList(updated);
+                          localStorage.setItem("admin_pages", JSON.stringify(updated));
+                          showNotification(`Deleted page: ${editingPage.title}`);
+                          logActivity(`Deleted page template: ${editingPage.title} (${editingPage.slug})`);
+                          setEditingPage(null);
+                        }
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors border border-red-500/20 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete Page</span>
+                    </button>
+                  )}
+                </div>
                 <div className="flex items-center space-x-2">
                   <button type="button" onClick={() => setEditingPage(null)} className="px-4 py-2 text-slate-500 cursor-pointer">Cancel</button>
                   <button type="submit" className="px-6 py-2 rounded-xl bg-brand-pink text-white font-bold cursor-pointer hover:shadow-brand-glow transition-all">Save Page</button>
