@@ -21,60 +21,19 @@ import {
 } from "lucide-react";
 import { SITE_CONFIG, SERVICES, LOCATIONS, DEFAULT_FOOTER_NAV, FooterNavItem } from "@/data/site-data";
 import { useTheme } from "@/context/ThemeContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface FooterProps {
   onOpenLegal?: (type: "privacy" | "terms" | "security") => void;
 }
 
-interface CustomPageItem {
-  id: string;
-  title: string;
-  slug: string;
-}
-
 export default function Footer({ onOpenLegal }: FooterProps) {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [customPages, setCustomPages] = useState<CustomPageItem[]>([]);
-  const [footerNav, setFooterNav] = useState<FooterNavItem[]>(DEFAULT_FOOTER_NAV);
-  const [footerGlobals, setFooterGlobals] = useState({
-    siteName: SITE_CONFIG.name,
-    phone: SITE_CONFIG.phoneDisplay,
-    email: SITE_CONFIG.email,
-    address: SITE_CONFIG.address,
-  });
   const { theme, mounted } = useTheme();
+  const { globals, getEffectiveFooterNav, services } = useSiteContent();
 
-  useEffect(() => {
-    try {
-      const savedGlobals = localStorage.getItem("admin_globals");
-      if (savedGlobals) {
-        const parsed = JSON.parse(savedGlobals);
-        setFooterGlobals((prev) => ({
-          ...prev,
-          siteName: parsed.siteName || prev.siteName,
-          phone: parsed.phone || prev.phone,
-          email: parsed.email || prev.email,
-          address: parsed.address || prev.address,
-        }));
-        if (parsed.footerNavItems && Array.isArray(parsed.footerNavItems)) {
-          setFooterNav(parsed.footerNavItems);
-        }
-      }
-
-      const savedPages = localStorage.getItem("admin_pages");
-      if (savedPages) {
-        const parsedPages = JSON.parse(savedPages);
-        const builtInSlugs = new Set([
-          "/", "/services", "/portfolios", "/products", "/about", 
-          "/blogs", "/career", "/erp-subscription", "/contact", 
-          "/admin", "/privacy-policy", "/terms-conditions"
-        ]);
-        const custom = parsedPages.filter((p: any) => p.slug && !builtInSlugs.has(p.slug) && p.status !== "Draft");
-        setCustomPages(custom);
-      }
-    } catch (e) {}
-  }, []);
+  const footerNavSections = getEffectiveFooterNav();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,8 +42,8 @@ export default function Footer({ onOpenLegal }: FooterProps) {
   };
 
   const logoSrc = mounted && theme === "light" 
-    ? "/logo/webiz-dark-logo.png" 
-    : "/logo/webiz-white-logo.png";
+    ? (globals.darkLogoUrl || "/logo/webiz-dark-logo.png") 
+    : (globals.whiteLogoUrl || "/logo/webiz-white-logo.png");
 
   return (
     <footer className="bg-slate-900 border-t border-slate-800 dark:bg-[#050508] dark:border-white/[0.08] text-slate-400 text-xs sm:text-sm relative overflow-hidden transition-colors duration-300">
@@ -114,18 +73,18 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             <div className="space-y-2.5 pt-2 text-xs text-slate-300">
               <div className="flex items-start space-x-2.5">
                 <MapPin className="w-4 h-4 text-brand-pink flex-shrink-0 mt-0.5" />
-                <span>{footerGlobals.address}</span>
+                <span>{globals.address || SITE_CONFIG.address}</span>
               </div>
               <div className="flex items-center space-x-2.5">
                 <Phone className="w-4 h-4 text-brand-pink flex-shrink-0" />
-                <a href={`tel:${footerGlobals.phone.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
-                  {footerGlobals.phone}
+                <a href={`tel:${(globals.phone || SITE_CONFIG.phone).replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
+                  {globals.phone || SITE_CONFIG.phoneDisplay}
                 </a>
               </div>
               <div className="flex items-center space-x-2.5">
                 <Mail className="w-4 h-4 text-brand-pink flex-shrink-0" />
-                <a href={`mailto:${footerGlobals.email}`} className="hover:text-white transition-colors">
-                  {footerGlobals.email}
+                <a href={`mailto:${globals.email || SITE_CONFIG.email}`} className="hover:text-white transition-colors">
+                  {globals.email || SITE_CONFIG.email}
                 </a>
               </div>
               <div className="flex items-center space-x-2.5">
@@ -181,7 +140,7 @@ export default function Footer({ onOpenLegal }: FooterProps) {
               Core Capabilities
             </h4>
             <ul className="space-y-2 text-xs">
-              {SERVICES.map((s) => (
+              {services.slice(0, 7).map((s) => (
                 <li key={s.id}>
                   <Link
                     href={`/services/${s.slug}`}
@@ -221,8 +180,8 @@ export default function Footer({ onOpenLegal }: FooterProps) {
               Company & Hub
             </h4>
             <ul className="space-y-2 text-xs">
-              {footerNav.map((item) => (
-                <li key={item.id}>
+              {footerNavSections.company.map((item) => (
+                <li key={item.href}>
                   <Link 
                     href={item.href} 
                     className={item.href === "/admin" ? "hover:text-brand-pink transition-colors text-brand-pink font-semibold" : "hover:text-brand-pink transition-colors"}
@@ -231,13 +190,11 @@ export default function Footer({ onOpenLegal }: FooterProps) {
                   </Link>
                 </li>
               ))}
-              {customPages.map((page) => (
-                <li key={page.id}>
-                  <Link href={page.slug} className="hover:text-brand-pink transition-colors">
-                    {page.title}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <Link href="/admin" className="hover:text-brand-pink transition-colors text-brand-pink font-semibold">
+                  Admin Dashboard
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -297,43 +254,21 @@ export default function Footer({ onOpenLegal }: FooterProps) {
         {/* Bottom Bar: Copyright & Interactive Legal Links */}
         <div className="pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <div suppressHydrationWarning>
-            © {new Date().getFullYear()} {footerGlobals.siteName}. All rights reserved.
+            {globals.copyrightText || `© ${new Date().getFullYear()} ${globals.siteName || SITE_CONFIG.name}. All rights reserved.`}
           </div>
 
-          <div className="flex items-center space-x-6">
-            <Link
-              href="/privacy-policy"
-              onClick={(e) => {
-                if (onOpenLegal) {
-                  e.preventDefault();
-                  onOpenLegal("privacy");
-                }
-              }}
-              className="hover:text-brand-pink transition-colors cursor-pointer flex items-center space-x-1"
-            >
-              <span>Privacy Policy</span>
-            </Link>
-            <span>•</span>
-            <Link
-              href="/terms-conditions"
-              onClick={(e) => {
-                if (onOpenLegal) {
-                  e.preventDefault();
-                  onOpenLegal("terms");
-                }
-              }}
-              className="hover:text-brand-pink transition-colors cursor-pointer flex items-center space-x-1"
-            >
-              <span>Terms & Conditions</span>
-            </Link>
-            <span>•</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal && onOpenLegal("security")}
-              className="hover:text-brand-pink transition-colors cursor-pointer flex items-center space-x-1"
-            >
-              <span>Security Policy</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            {footerNavSections.legal.map((item, idx) => (
+              <React.Fragment key={item.href}>
+                {idx > 0 && <span>•</span>}
+                <Link
+                  href={item.href}
+                  className="hover:text-brand-pink transition-colors cursor-pointer"
+                >
+                  <span>{item.label}</span>
+                </Link>
+              </React.Fragment>
+            ))}
           </div>
         </div>
 

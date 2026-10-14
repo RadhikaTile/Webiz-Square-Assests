@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, use } from "react";
+import React, { useState, use } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -16,8 +17,9 @@ import ProcessSection from "@/components/ProcessSection";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import FaqSection from "@/components/FaqSection";
 import CtaBanner from "@/components/CtaBanner";
-import { DEFAULT_PAGES, PageItem, SITE_CONFIG } from "@/data/site-data";
-import { Sparkles, ArrowRight, ChevronRight } from "lucide-react";
+import { SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
+import { Sparkles, ArrowRight, ChevronRight, CheckCircle2 } from "lucide-react";
 
 interface GenericPageProps {
   params: Promise<{ slug: string }>;
@@ -29,39 +31,14 @@ export default function GenericCustomPage({ params }: GenericPageProps) {
 
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
-  const [currentPage, setCurrentPage] = useState<PageItem | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
 
-  useEffect(() => {
-    // Check localStorage for custom pages saved in the Admin Suite
-    try {
-      const savedPages = localStorage.getItem("admin_pages");
-      if (savedPages) {
-        const parsed: PageItem[] = JSON.parse(savedPages);
-        const match = parsed.find((p) => p.slug === targetSlug || p.slug === resolvedParams.slug);
-        if (match) {
-          setCurrentPage(match);
-          setIsLoaded(true);
-          return;
-        }
-      }
-    } catch (e) {
-      // Fallback to defaults
-    }
+  const { getPageBySlug, isLoaded } = useSiteContent();
 
-    // Fallback to default pages
-    const defaultMatch = DEFAULT_PAGES.find(
-      (p) => p.slug === targetSlug || p.slug === resolvedParams.slug
-    );
-    setCurrentPage(defaultMatch || null);
-    setIsLoaded(true);
-  }, [targetSlug, resolvedParams.slug]);
+  const page = getPageBySlug(targetSlug) || getPageBySlug(resolvedParams.slug);
 
-  if (isLoaded && !currentPage) {
+  if (isLoaded && !page) {
     notFound();
   }
-
-  const page = currentPage || DEFAULT_PAGES.find((p) => p.slug === targetSlug);
 
   if (!page) {
     return null;
@@ -106,7 +83,7 @@ export default function GenericCustomPage({ params }: GenericPageProps) {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
             <button
               onClick={() => setQuoteModalOpen(true)}
               className="px-8 py-4 rounded-full bg-brand-pink hover:bg-brand-pink-hover text-white font-bold text-sm shadow-brand-glow hover:scale-105 transition-all duration-300 cursor-pointer flex items-center space-x-2"
@@ -123,8 +100,70 @@ export default function GenericCustomPage({ params }: GenericPageProps) {
               <span>Chat on WhatsApp</span>
             </a>
           </div>
+
+          {/* Optional Uploaded Hero Graphic Banner */}
+          {page.heroGraphic && (
+            <div className="w-full max-w-4xl mx-auto rounded-3xl overflow-hidden glass-panel border border-slate-200/90 dark:border-white/[0.12] shadow-2xl p-2 sm:p-3 relative group">
+              <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden bg-slate-950/40">
+                <Image
+                  src={page.heroGraphic}
+                  alt={page.heroGraphicAlt || page.title}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </section>
+
+      {/* Main Body Content & Structured Sections (if provided) */}
+      {(page.content || (page.sections && page.sections.length > 0)) && (
+        <section className="py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-black/20">
+          <div className="max-w-4xl mx-auto space-y-12">
+            {page.content && (
+              <div className="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line">
+                {page.content}
+              </div>
+            )}
+
+            {page.sections && page.sections.length > 0 && (
+              <div className="space-y-10">
+                {page.sections.map((sec, sIdx) => (
+                  <div key={sec.id || sIdx} className="space-y-3 glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-white/[0.08]">
+                    <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
+                      <span className="w-7 h-7 rounded-lg bg-brand-pink/15 text-brand-pink flex items-center justify-center text-xs font-bold mr-3 shrink-0">
+                        {sIdx + 1}
+                      </span>
+                      <span>{sec.title}</span>
+                    </h2>
+                    {sec.subtitle && (
+                      <p className="text-xs font-semibold text-brand-pink uppercase tracking-wider pl-10">
+                        {sec.subtitle}
+                      </p>
+                    )}
+                    {sec.content && (
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10 whitespace-pre-line">
+                        {sec.content}
+                      </p>
+                    )}
+                    {sec.bulletPoints && sec.bulletPoints.length > 0 && (
+                      <ul className="pl-14 space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                        {sec.bulletPoints.map((bp, bIdx) => (
+                          <li key={bIdx} className="flex items-start space-x-2">
+                            <CheckCircle2 className="w-4 h-4 text-brand-pink shrink-0 mt-0.5" />
+                            <span>{bp}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Dynamic Layout Blocks */}
       <div className="flex-1 w-full">

@@ -63,6 +63,7 @@ export const metadata: Metadata = {
 };
 
 import { ThemeProvider } from "@/context/ThemeContext";
+import { SiteContentProvider } from "@/context/SiteContentContext";
 
 export default function RootLayout({
   children,
@@ -142,7 +143,9 @@ export default function RootLayout({
         className={`${inter.variable} ${spaceGrotesk.variable} antialiased bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300`}
       >
         <ThemeProvider>
-          {children}
+          <SiteContentProvider>
+            {children}
+          </SiteContentProvider>
         </ThemeProvider>
       </body>
     </html>

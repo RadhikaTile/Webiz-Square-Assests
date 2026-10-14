@@ -158,6 +158,15 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
   }
 ];
 
+export interface PageSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  content: string;
+  graphic?: string;
+  bulletPoints?: string[];
+}
+
 export interface PageItem {
   id: string;
   title: string;
@@ -165,8 +174,19 @@ export interface PageItem {
   heroBadge?: string;
   heroHeadline: string;
   heroSubheadline?: string;
+  heroGraphic?: string;
+  heroGraphicAlt?: string;
   primaryCtaText?: string;
   primaryCtaLink?: string;
+  secondaryCtaText?: string;
+  secondaryCtaLink?: string;
+  content?: string;
+  sections?: PageSectionItem[];
+  linkToHeader?: boolean;
+  headerNavLabel?: string;
+  linkToFooter?: boolean;
+  footerCategory?: "Quick Links" | "Company" | "Services" | "Legal" | "Products";
+  footerNavLabel?: string;
   seoTitle: string;
   metaDescription?: string;
   status: "Published" | "Draft";
@@ -300,14 +320,95 @@ export const DEFAULT_PAGES: PageItem[] = [
     title: "Privacy Policy", 
     slug: "/privacy-policy", 
     heroBadge: "DPDP Act 2023 & GDPR Compliant",
-    heroHeadline: "Data Protection & Privacy Commitment (DPDP & GDPR)", 
+    heroHeadline: "Privacy Policy & Data Protection Framework", 
     heroSubheadline: "Our statutory commitments to data privacy, client source code confidentiality, and Indian DPDP Act 2023 compliance.",
+    heroGraphic: "/logo/webiz-white-logo.png",
+    heroGraphicAlt: "Webiz Square Privacy and Data Protection Shield",
     primaryCtaText: "Contact Grievance Officer",
-    primaryCtaLink: "/privacy-policy",
+    primaryCtaLink: "/privacy-policy#grievance",
+    secondaryCtaText: "Terms of Service",
+    secondaryCtaLink: "/terms-conditions",
+    linkToHeader: false,
+    headerNavLabel: "Privacy Policy",
+    linkToFooter: true,
+    footerCategory: "Legal",
+    footerNavLabel: "Privacy Policy",
     status: "Published", 
-    lastModified: "2026-03-20", 
+    lastModified: "2026-04-12", 
     seoTitle: "Privacy Policy | Webiz Square Software Solutions",
     metaDescription: "Privacy policy and DPDP Act compliance documentation for Webiz Square Software Solutions LLP.",
+    sections: [
+      {
+        id: "sec-privacy-1",
+        title: "1. Information We Collect",
+        subtitle: "Technical specifications, correspondence, and project parameters",
+        content: "When you engage with Webiz Square via our quote modal, contact forms, cost estimators, or project onboarding portals, we collect only necessary personal and corporate data required to scope, architect, and deliver our services.",
+        bulletPoints: [
+          "Contact Data: Full name, business email address, phone number, and physical company address.",
+          "Project Requirements: Architecture briefs, system workflow documentation, database schemas, and feature requirements.",
+          "Automated Telemetry: Non-identifying device metadata, browser user-agent, operating system, and IP address for security logging and DDoS mitigation.",
+          "Payment Records: Transaction identification tokens, GST invoicing details, and milestone payment verifications (we do not store raw credit card numbers)."
+        ]
+      },
+      {
+        id: "sec-privacy-2",
+        title: "2. How We Use and Process Your Information",
+        subtitle: "Lawful bases for service delivery and system reliability",
+        content: "All collected data is utilized strictly for executing software contracts, communicating project milestones, and delivering requested technical services.",
+        bulletPoints: [
+          "Engineering & Deployment: Developing customized Next.js platforms, mobile apps, and enterprise cloud ERP modules.",
+          "Statutory & Tax Compliance: Generating valid GST tax invoices and regulatory compliance reporting under Indian taxation laws.",
+          "Service Communications: Project sprint updates, deployment notifications, and automated transactional receipts.",
+          "Infrastructure Security: Proactive monitoring of server endpoints against fraudulent requests, botnet intrusion, and unauthorized API queries."
+        ]
+      },
+      {
+        id: "sec-privacy-3",
+        title: "3. Absolute Client Confidentiality & Source Code NDA",
+        subtitle: "100% intellectual property protection and confidentiality",
+        content: "We enforce an uncompromising protocol regarding client confidentiality. All source code, database architectures, proprietary business algorithms, and intellectual assets remain the exclusive, confidential property of the client.",
+        bulletPoints: [
+          "Zero Data Brokerage: We NEVER sell, lease, monetize, or disclose client data or project scopes to third-party marketing brokers.",
+          "Bilateral Non-Disclosure: All employees, contractors, and solution architects operate under legally binding, perpetual confidentiality agreements.",
+          "Isolated Code Repositories: Each client project resides in private, access-restricted repositories with multi-factor authentication enforced."
+        ]
+      },
+      {
+        id: "sec-privacy-4",
+        title: "4. Infrastructure Security & Encryption Standards",
+        subtitle: "Bank-grade cryptographic standards at rest and in transit",
+        content: "Webiz Square employs modern cybersecurity practices across all development pipelines, staging environments, and production hosting architectures.",
+        bulletPoints: [
+          "Transit Encryption: Strict TLS 1.3 encryption across all public web endpoints with automated SSL certificate rotation.",
+          "At-Rest Encryption: Database volumes and object storage buckets are encrypted utilizing AES-256 standard cryptographic algorithms.",
+          "Automated Snapshots: Daily off-site database backups with point-in-time recovery to safeguard against catastrophic data loss."
+        ]
+      },
+      {
+        id: "sec-privacy-5",
+        title: "5. Rights Under India's DPDP Act 2023 & GDPR",
+        subtitle: "Statutory rights regarding your personal information",
+        content: "Under the Digital Personal Data Protection (DPDP) Act 2023 and European General Data Protection Regulation (GDPR), you hold complete sovereignty over your personal data.",
+        bulletPoints: [
+          "Right of Access: Request a verified digital extract of all personal information held in our records.",
+          "Right of Correction: Promptly update or rectify any outdated or inaccurate personal details.",
+          "Right of Erasure ('Right to be Forgotten'): Request the permanent deletion of non-statutory personal records upon contract closure.",
+          "Right to Withdraw Consent: Revoke consent for non-essential digital marketing communications at any time."
+        ]
+      },
+      {
+        id: "sec-privacy-6",
+        title: "6. Grievance Redressal & Statutory Contact Officer",
+        subtitle: "Direct contact line for privacy inquiries and data requests",
+        content: "In compliance with Rule 5(9) of the Information Technology Rules, any privacy queries, grievance notices, or data erasure requests should be addressed directly to our designated Grievance Officer:",
+        bulletPoints: [
+          "Designated Officer: Grievance Redressal Cell, Webiz Square Software Solutions LLP",
+          "Official Email: grievance@webizsquare.com (CC: info@webizsquare.com)",
+          "Registered Postal Address: Webiz Square Software Solutions LLP, Nashik, Maharashtra, India - 422009",
+          "Statutory SLA: Formal acknowledgement within 24 hours; complete resolution within 15 working days."
+        ]
+      }
+    ],
     layoutBlocks: ["Hero", "Policy Sections", "Grievance Contact Details"]
   },
   { 
@@ -315,14 +416,91 @@ export const DEFAULT_PAGES: PageItem[] = [
     title: "Terms & Conditions", 
     slug: "/terms-conditions", 
     heroBadge: "Contractual Agreements & SLAs",
-    heroHeadline: "Professional Terms of Service & Client Engagement", 
+    heroHeadline: "Terms of Service & Client Engagement Agreements", 
     heroSubheadline: "Governing software development contracts, milestone deliverables, warranty periods, and 100% intellectual property transfers.",
-    primaryCtaText: "Read SLA Terms",
-    primaryCtaLink: "/terms-conditions",
+    heroGraphic: "/logo/webiz-white-logo.png",
+    heroGraphicAlt: "Webiz Square Professional Services Contract Terms",
+    primaryCtaText: "Contact Legal Team",
+    primaryCtaLink: "/contact",
+    secondaryCtaText: "Privacy Policy",
+    secondaryCtaLink: "/privacy-policy",
+    linkToHeader: false,
+    headerNavLabel: "Terms of Service",
+    linkToFooter: true,
+    footerCategory: "Legal",
+    footerNavLabel: "Terms & Conditions",
     status: "Published", 
-    lastModified: "2026-03-20", 
+    lastModified: "2026-04-12", 
     seoTitle: "Terms of Service | Webiz Square",
     metaDescription: "Contractual terms of service, milestone deliverables, warranty, and code ownership policies for Webiz Square.",
+    sections: [
+      {
+        id: "sec-terms-1",
+        title: "1. Scope of Engagement & Formal Statement of Work",
+        subtitle: "Transparent project specifications and sprint milestones",
+        content: "All software engineering, UI/UX design, custom ERP implementation, and digital consultancy services provided by Webiz Square Software Solutions LLP are governed by a mutually executed Statement of Work (SOW) or digital project proposal.",
+        bulletPoints: [
+          "Technical Specifications: Development commences strictly based on agreed architectural blueprints, wireframes, and feature checklists.",
+          "Agile Sprint Delivery: Projects proceed through distinct sprint phases (Discovery, Wireframing, Engineering, Staging QA, Production Deployment).",
+          "Scope Change Requests: Any feature modifications outside the approved SOW will be evaluated and billed via a separate Change Request (CR) estimate."
+        ]
+      },
+      {
+        id: "sec-terms-2",
+        title: "2. Intellectual Property Rights & 100% Code Transfer",
+        subtitle: "Unrestricted client ownership of bespoke deliverables",
+        content: "We believe clients should completely own what they pay for. Upon receipt of full and final milestone compensation, Webiz Square conveys 100% complete intellectual property rights to the bespoke code.",
+        bulletPoints: [
+          "Full Codebase Handover: Complete Git repository access, documentation, and deployment scripts transferred to client cloud accounts.",
+          "No Proprietary Vendor Lock-In: Custom applications are engineered using standard open-source technologies (Next.js, TypeScript, PostgreSQL) to allow seamless maintenance by any engineering team.",
+          "Pre-Existing Libraries: Open-source frameworks (MIT/Apache licensed) incorporated remain subject to their respective licenses."
+        ]
+      },
+      {
+        id: "sec-terms-3",
+        title: "3. Milestone Payments & Invoicing Structure",
+        subtitle: "Fair, transparent progress billing tied to demonstrable outcomes",
+        content: "To guarantee operational focus and technical rigor, projects are billed on structured milestone achievements rather than arbitrary timelines.",
+        bulletPoints: [
+          "Retainer / Kickoff Payment: Required prior to sprint planning and infrastructure provisioning.",
+          "Staging Verification: Milestone payments become due only after the client inspects and approves demonstrable software modules on our live staging server.",
+          "Taxes: All invoices are denominated in INR (or USD for international clients) and subject to applicable GST under Indian laws."
+        ]
+      },
+      {
+        id: "sec-terms-4",
+        title: "4. 30-Day Post-Launch Warranty & Maintenance SLA",
+        subtitle: "Comprehensive zero-cost bug resolution guarantee",
+        content: "Every production software deployment by Webiz Square comes with a complimentary 30-day post-launch warranty period to guarantee absolute operational peace of mind.",
+        bulletPoints: [
+          "Defect Rectification: Any functional bugs or rendering anomalies identified within 30 days of launch are resolved promptly at zero additional cost.",
+          "Uptime Monitoring: Real-time health monitoring of edge deployments and database instances during the transition window.",
+          "Extended AMC Options: Comprehensive annual maintenance contracts (AMC) available for continuous feature updates, security patches, and database optimization."
+        ]
+      },
+      {
+        id: "sec-terms-5",
+        title: "5. Limitation of Liability & Force Majeure",
+        subtitle: "Standard contractual protections under the Indian Contract Act",
+        content: "Neither party shall be liable for indirect, incidental, or consequential damages resulting from downtime of third-party cloud hosts, domain registrars, or payment gateways beyond our reasonable operational control.",
+        bulletPoints: [
+          "Maximum Liability: Our cumulative contractual liability is strictly capped at the total professional fees received under the specific SOW.",
+          "Third-Party Services: We are not responsible for outages or policy shifts initiated by external providers (e.g., AWS, Supabase, Google, WhatsApp API).",
+          "Force Majeure: Neither party is liable for delivery delays caused by acts of God, governmental directives, severe telecommunication blackouts, or civil unrest."
+        ]
+      },
+      {
+        id: "sec-terms-6",
+        title: "6. Dispute Resolution & Legal Jurisdiction",
+        subtitle: "Amicable settlement and Nashik court jurisdiction",
+        content: "These terms and all software agreements shall be governed by and construed in accordance with the substantive laws of the Republic of India.",
+        bulletPoints: [
+          "Amicable Discussion: The parties agree to attempt good-faith executive negotiation for a period of thirty (30) days prior to legal proceedings.",
+          "Arbitration: Unresolved disputes shall be submitted to arbitration under the Arbitration and Conciliation Act, 1996, in Nashik, Maharashtra.",
+          "Exclusive Court Jurisdiction: The courts of competent jurisdiction located in Nashik, Maharashtra, India, shall hold exclusive territorial jurisdiction."
+        ]
+      }
+    ],
     layoutBlocks: ["Hero", "Contract Terms", "Dispute Resolution", "Legal Entity"]
   }
 ];
@@ -815,6 +993,7 @@ export interface BlogPost {
   readTime: string;
   coverImage: string;
   tags: string[];
+  featured?: boolean;
 }
 
 export interface JobOpening {

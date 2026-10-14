@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -8,23 +9,93 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
-  FileText, 
-  CheckCircle2, 
   ChevronRight, 
   Scale, 
-  ShieldCheck, 
-  Award, 
   Building2, 
   Mail, 
   Phone,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  CheckCircle2
 } from "lucide-react";
 
 export default function TermsConditionsPage() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
+  const { getPageBySlug } = useSiteContent();
+
+  const page = getPageBySlug("/terms-conditions") || getPageBySlug("terms-conditions");
+
+  const heroBadge = page?.heroBadge || "Contractual Agreements & SLAs";
+  const heroHeadline = page?.heroHeadline || "Terms of Service & Engagement";
+  const heroSubheadline = page?.heroSubheadline || "Last Updated: April 2026 • Governing all software development contracts, SaaS deployments, technical consultations, and digital agency engagements with Webiz Square Software Solutions LLP.";
+  const heroGraphic = page?.heroGraphic;
+  const heroGraphicAlt = page?.heroGraphicAlt || "Webiz Square Terms of Service Banner";
+  const sections = page?.sections && page.sections.length > 0 ? page.sections : [
+    {
+      id: "sec-tc-1",
+      title: "Scope of Services & Statements of Work (SOW)",
+      subtitle: "Milestone-driven software development agreements",
+      content: "All client engagements with Webiz Square Software Solutions LLP are governed by mutually agreed Statements of Work (SOW) or formal project estimates:",
+      bulletPoints: [
+        "Each SOW outlines deliverables, architectural milestones, technology stacks, estimated completion schedules, and cost structures.",
+        "Any additions, changes in architectural scope, or out-of-scope feature requests require an approved Change Request (CR) document.",
+        "Development begins strictly after receipt of the agreed initial milestone payment or deposit as defined in the commercial quotation."
+      ]
+    },
+    {
+      id: "sec-tc-2",
+      title: "Intellectual Property Rights & Code Ownership",
+      subtitle: "Unrestricted ownership transferred upon final milestone settlement",
+      content: "We believe in transparent, client-first intellectual property transfer:",
+      bulletPoints: [
+        "Custom Source Code: Upon 100% full and final payment of all contractual fees, full ownership and intellectual property of custom source code developed specifically for the client transfers to the client.",
+        "Third-Party Libraries: Open-source packages, third-party frameworks (e.g., Next.js, React, Tailwind CSS), and cloud services remain subject to their respective open-source or commercial vendor licenses.",
+        "Proprietary Starter Engines: Webiz Square retains proprietary rights to internal starter templates, utility libraries, and reusable internal scaffolding engines."
+      ]
+    },
+    {
+      id: "sec-tc-3",
+      title: "Client Responsibilities & Asset Provisioning",
+      subtitle: "Collaborative partnership for timely project completion",
+      content: "Timely delivery depends on reciprocal cooperation from the client:",
+      bulletPoints: [
+        "Providing required logos, domain registrar access, third-party API keys (e.g., payment gateways, SMS gateways), and business content promptly.",
+        "Reviewing and testing milestone builds within 7 business days of delivery notification.",
+        "Designating a primary technical or business contact person authorized to make approvals on behalf of the client organization."
+      ]
+    },
+    {
+      id: "sec-tc-4",
+      title: "Warranty Period, Maintenance & Technical Support",
+      subtitle: "Complimentary bug warranty post-deployment",
+      content: "Webiz Square provides a complimentary 30-day bug-fix warranty starting from the official production go-live date:",
+      bulletPoints: [
+        "The warranty covers bugs, broken UI behaviors, or discrepancies strictly against agreed SOW specifications.",
+        "The warranty does not cover issues resulting from client modifications to code, server provider outages, third-party API deprecations, or security breaches from compromised client credentials.",
+        "Ongoing support, cloud infrastructure monitoring, and feature iteration beyond 30 days are handled via dedicated Monthly Retainer SLAs."
+      ]
+    },
+    {
+      id: "sec-tc-5",
+      title: "Commercial Terms, Invoicing & Taxes",
+      subtitle: "GST and statutory commercial billing standards",
+      content: "All Indian domestic transactions are billed with statutory Goods and Services Tax (GST) as applicable. International payments may be settled via wire transfer or designated foreign exchange payment rails.",
+      bulletPoints: [
+        "Invoices are payable within 7 business days of issuance unless otherwise stipulated in the client's SOW.",
+        "Late payments may cause scheduled milestone delivery dates to shift accordingly."
+      ]
+    },
+    {
+      id: "sec-tc-6",
+      title: "Governing Law & Jurisdiction",
+      subtitle: "Legal jurisdiction and arbitration in Maharashtra",
+      content: "These Terms of Service and any separate agreements shall be governed by and construed in accordance with the laws of India. Any legal disputes arising out of or related to our services shall be subject to the exclusive jurisdiction of the competent courts in Nashik, Maharashtra, India.",
+      bulletPoints: []
+    }
+  ];
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">
@@ -35,7 +106,7 @@ export default function TermsConditionsPage() {
         <div className="max-w-5xl mx-auto flex items-center space-x-2">
           <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">Home</Link>
           <ChevronRight className="w-3 h-3 text-slate-400 dark:text-slate-600" />
-          <span className="text-brand-pink font-medium">Terms & Conditions</span>
+          <span className="text-brand-pink font-medium">{page?.title || "Terms & Conditions"}</span>
         </div>
       </div>
 
@@ -44,20 +115,38 @@ export default function TermsConditionsPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-brand-pink/15 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-4xl mx-auto text-center relative z-10 space-y-4">
-          <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full glass-pill border border-brand-pink/30">
-            <Scale className="w-4 h-4 text-brand-pink" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-              Contractual Agreements & SLAs
-            </span>
-          </div>
+          {heroBadge && (
+            <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full glass-pill border border-brand-pink/30">
+              <Scale className="w-4 h-4 text-brand-pink" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                {heroBadge}
+              </span>
+            </div>
+          )}
 
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Terms of Service & Engagement
+            {heroHeadline}
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-            Last Updated: April 2026 • Governing all software development contracts, SaaS deployments, technical consultations, and digital agency engagements with Webiz Square Software Solutions LLP.
-          </p>
+          {heroSubheadline && (
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+              {heroSubheadline}
+            </p>
+          )}
+
+          {/* Optional Uploaded Hero Graphic Banner */}
+          {heroGraphic && (
+            <div className="mt-8 max-w-3xl mx-auto rounded-3xl overflow-hidden glass-panel border border-slate-200/90 dark:border-white/[0.12] shadow-2xl p-2 relative group">
+              <div className="relative w-full aspect-[21/9] sm:aspect-[2.4/1] rounded-2xl overflow-hidden bg-slate-950/40">
+                <Image
+                  src={heroGraphic}
+                  alt={heroGraphicAlt}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -65,7 +154,7 @@ export default function TermsConditionsPage() {
       <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 flex-1">
         <div className="max-w-4xl mx-auto space-y-10">
 
-          {/* Quick Summary Card */}
+          {/* Core Principles Card */}
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-cyan-500/20 bg-cyan-500/[0.03] space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center">
               <Sparkles className="w-5 h-5 mr-2 text-cyan-500" />
@@ -91,102 +180,38 @@ export default function TermsConditionsPage() {
             </ul>
           </div>
 
-          {/* Section 1 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">1</span>
-              Scope of Engineering Services
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                Webiz Square Software Solutions LLP delivers custom digital products, web applications, mobile platforms, enterprise ERP systems, and cloud infrastructure according to mutually executed Statements of Work (SOW) or digital project estimates.
-              </p>
-              <p>
-                Any alterations, feature expansions, or architectural shifts requested after SOW sign-off are evaluated through a formal Change Request (CR) specifying timeline and budget adjustments.
-              </p>
-            </div>
-          </div>
+          {/* Dynamic Sections */}
+          {sections.map((section, idx) => (
+            <div key={section.id || idx} className="space-y-4">
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
+                <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3 shrink-0">
+                  {idx + 1}
+                </span>
+                <span>{section.title}</span>
+              </h2>
 
-          {/* Section 2 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">2</span>
-              Intellectual Property & Source Code Ownership
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                <strong>Complete Client Ownership:</strong> Upon receipt of full and final contractual payment, all custom code, frontend components, proprietary business algorithms, database schemas, and tailored UI designs developed specifically for the client become the sole property of the client with unconditional commercial exploitation rights.
-              </p>
-              <p>
-                <strong>Pre-Existing Tools & Libraries:</strong> Standard open-source frameworks (such as Next.js, React, Tailwind CSS, PostgreSQL, and MIT-licensed libraries) remain governed by their respective open-source licenses.
-              </p>
-            </div>
-          </div>
+              {section.subtitle && (
+                <p className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 pl-10 uppercase tracking-wider">
+                  {section.subtitle}
+                </p>
+              )}
 
-          {/* Section 3 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">3</span>
-              Milestone Deliverables & Acceptance Testing
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                Engineering projects proceed across sprint milestones. Upon completion of each milestone:
-              </p>
-              <ul className="list-disc pl-5 space-y-1.5">
-                <li>Webiz Square provides deployment access on an authenticated staging environment for client User Acceptance Testing (UAT).</li>
-                <li>The client has seven (7) business days to review the milestone against the agreed acceptance criteria.</li>
-                <li>Feedback or bug notifications provided during UAT are addressed prior to milestone sign-off and production rollout.</li>
-              </ul>
+              <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
+                {section.content && (
+                  <p className="whitespace-pre-line">{section.content}</p>
+                )}
+                {section.bulletPoints && section.bulletPoints.length > 0 && (
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    {section.bulletPoints.map((bp, bIdx) => (
+                      <li key={bIdx}>{bp}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
-          </div>
+          ))}
 
-          {/* Section 4 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">4</span>
-              30-Day Post-Launch Warranty
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                Every custom application deployed into production includes a complimentary thirty (30) day bug-fix warranty commencing from the launch date. During this window, Webiz Square will resolve any functional regressions or defects within the original project scope at no additional charge.
-              </p>
-              <p>
-                Optional Annual Maintenance Contracts (AMC) and ongoing DevOps retainers are available for continuous monitoring, dependency upgrades, and server administration beyond the warranty period.
-              </p>
-            </div>
-          </div>
-
-          {/* Section 5 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">5</span>
-              Payment Terms & Statutory Invoicing
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                Invoices are issued according to project milestones (e.g., 30% upfront sprint initiation, 40% intermediate beta release, 30% final UAT sign-off).
-              </p>
-              <p>
-                All Indian domestic transactions are billed with statutory Goods and Services Tax (GST) as applicable. International payments may be settled via wire transfer or designated foreign exchange payment rails.
-              </p>
-            </div>
-          </div>
-
-          {/* Section 6 */}
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 dark:text-white flex items-center">
-              <span className="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xs font-bold mr-3">6</span>
-              Governing Law & Dispute Resolution
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pl-10">
-              <p>
-                These Terms of Service and any separate agreements shall be governed by and construed in accordance with the laws of India. Any legal disputes arising out of or related to our services shall be subject to the exclusive jurisdiction of the competent courts in Nashik, Maharashtra, India.
-              </p>
-            </div>
-          </div>
-
-          {/* Contact Card */}
+          {/* Legal Entity & Contracting Details Card */}
           <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c16]/90 space-y-4">
             <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white flex items-center">
               <Building2 className="w-5 h-5 mr-2 text-cyan-500" />

@@ -25,8 +25,11 @@ import {
   FaqItem,
   JobOpening,
   TestimonialItem,
-  TeamMember
+  TeamMember,
+  PageSectionItem,
+  PageItem as DataPageItem
 } from "@/data/site-data";
+import GraphicUploadField from "@/components/admin/GraphicUploadField";
 import { 
   LayoutDashboard, 
   FileText, 
@@ -104,21 +107,7 @@ export type ContentSubTab =
   | "team" 
   | "faqs";
 
-export interface PageItem {
-  id: string;
-  title: string;
-  slug: string;
-  heroBadge?: string;
-  heroHeadline: string;
-  heroSubheadline?: string;
-  primaryCtaText?: string;
-  primaryCtaLink?: string;
-  seoTitle: string;
-  metaDescription?: string;
-  status: "Published" | "Draft";
-  lastModified: string;
-  layoutBlocks?: string[];
-}
+export type PageItem = DataPageItem;
 
 export interface LocationItem {
   id: string;
@@ -756,6 +745,9 @@ export default function AdminDashboardPage() {
     announcementLink: "/products",
     headerCtaText: "Get a Quote",
     headerCtaLink: "/contact",
+    darkLogoUrl: "/logo/webiz-dark-logo.png",
+    whiteLogoUrl: "/logo/webiz-white-logo.png",
+    faviconUrl: "/logo/webiz-fevicon.png",
     footerCopyright: `© ${new Date().getFullYear()} Webiz Square Software Solutions LLP. All rights reserved.`,
     headerNavItems: DEFAULT_HEADER_NAV,
     footerNavItems: DEFAULT_FOOTER_NAV
@@ -1812,10 +1804,27 @@ export default function AdminDashboardPage() {
                             id: `page-${Date.now()}`,
                             title: "",
                             slug: "/new-page",
+                            heroBadge: "",
                             heroHeadline: "",
+                            heroSubheadline: "",
+                            heroGraphic: "",
+                            heroGraphicAlt: "",
+                            content: "",
+                            sections: [],
+                            primaryCtaText: "Get Started",
+                            primaryCtaLink: "/contact",
+                            secondaryCtaText: "Learn More",
+                            secondaryCtaLink: "#services",
+                            linkToHeader: false,
+                            headerNavLabel: "",
+                            linkToFooter: false,
+                            footerCategory: "Company",
+                            footerNavLabel: "",
                             status: "Published",
                             lastModified: new Date().toISOString().slice(0, 10),
-                            seoTitle: ""
+                            seoTitle: "",
+                            metaDescription: "",
+                            layoutBlocks: ["Hero", "Services Grid", "FAQ Accordion", "CTA Banner"]
                           });
                         }}
                         className="px-4 py-2 rounded-xl bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
@@ -1829,34 +1838,61 @@ export default function AdminDashboardPage() {
                   <div className="grid grid-cols-1 gap-3">
                     {pagesList.map(page => (
                       <div key={page.id} className="glass-panel p-4 rounded-2xl border border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0c0c14]/90 flex items-center justify-between gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                            <Link
-                              href={page.slug}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-bold text-slate-900 dark:text-white text-sm hover:text-brand-pink transition-colors flex items-center space-x-1.5 group"
-                              title={`Open live page: ${page.slug}`}
-                            >
-                              <span>{page.title}</span>
-                              <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-pink transition-colors" />
-                            </Link>
-                            <Link
-                              href={page.slug}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[10px] px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-white/[0.05] text-brand-pink hover:bg-brand-pink/10 transition-colors"
-                              title={`Open live page: ${page.slug}`}
-                            >
-                              {page.slug}
-                            </Link>
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">
-                              {page.status}
-                            </span>
+                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                          {page.heroGraphic ? (
+                            <div className="w-12 h-12 rounded-xl overflow-hidden relative shrink-0 border border-slate-200 dark:border-white/10 bg-black/40">
+                              <Image src={page.heroGraphic} alt={page.title} fill className="object-cover" />
+                            </div>
+                          ) : (
+                            <div className="w-12 h-12 rounded-xl shrink-0 border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/[0.04] flex items-center justify-center text-slate-400">
+                              <FileText className="w-5 h-5" />
+                            </div>
+                          )}
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                              <Link
+                                href={page.slug}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-bold text-slate-900 dark:text-white text-sm hover:text-brand-pink transition-colors flex items-center space-x-1.5 group"
+                                title={`Open live page: ${page.slug}`}
+                              >
+                                <span>{page.title}</span>
+                                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-pink transition-colors" />
+                              </Link>
+                              <Link
+                                href={page.slug}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-white/[0.05] text-brand-pink hover:bg-brand-pink/10 transition-colors"
+                                title={`Open live page: ${page.slug}`}
+                              >
+                                {page.slug}
+                              </Link>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">
+                                {page.status}
+                              </span>
+                              {page.linkToHeader && (
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-500 font-bold border border-cyan-500/20">
+                                  Header Nav
+                                </span>
+                              )}
+                              {page.linkToFooter && (
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-bold border border-purple-500/20">
+                                  Footer: {page.footerCategory || "Company"}
+                                </span>
+                              )}
+                              {page.sections && page.sections.length > 0 && (
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 font-medium">
+                                  {page.sections.length} clauses
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                              Headline: &ldquo;{page.heroHeadline}&rdquo; • Last Mod: {page.lastModified}
+                            </p>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-                            Headline: &ldquo;{page.heroHeadline}&rdquo; • Last Mod: {page.lastModified}
-                          </p>
                         </div>
 
                         <div className="flex items-center space-x-2 shrink-0">
@@ -3201,6 +3237,46 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
+                {/* Brand Identity & Graphic Uploads */}
+                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] space-y-4">
+                  <div>
+                    <span className="font-bold text-xs text-brand-pink flex items-center">
+                      <ImageIcon className="w-4 h-4 mr-1.5" />
+                      Brand Identity & Graphic Uploads
+                    </span>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Upload and update your agency logos and browser favicon dynamically across all pages.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <GraphicUploadField
+                      label="Dark Mode Header Logo"
+                      value={globalsConfig.darkLogoUrl || "/logo/webiz-dark-logo.png"}
+                      onChange={(url) => setGlobalsConfig({ ...globalsConfig, darkLogoUrl: url })}
+                      aspectRatio="video"
+                      helperText="Used on light backgrounds or in inverted navigation contexts."
+                    />
+                    <GraphicUploadField
+                      label="White / Light Mode Header Logo"
+                      value={globalsConfig.whiteLogoUrl || "/logo/webiz-white-logo.png"}
+                      onChange={(url) => setGlobalsConfig({ ...globalsConfig, whiteLogoUrl: url })}
+                      aspectRatio="video"
+                      helperText="Primary navbar logo on dark headers and glassmorphism menus."
+                    />
+                  </div>
+
+                  <div>
+                    <GraphicUploadField
+                      label="Browser Favicon (1:1 Square)"
+                      value={globalsConfig.faviconUrl || "/logo/webiz-fevicon.png"}
+                      onChange={(url) => setGlobalsConfig({ ...globalsConfig, faviconUrl: url })}
+                      aspectRatio="square"
+                      helperText="Browser tab icon and bookmark thumbnail (recommend 64x64 or 128x128)."
+                    />
+                  </div>
+                </div>
+
                 {/* Organization Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -3474,8 +3550,14 @@ export default function AdminDashboardPage() {
                 {canManageSettings && (
                   <button
                     onClick={() => {
-                      try { localStorage.setItem("admin_globals", JSON.stringify(globalsConfig)); } catch(e){}
+                      try {
+                        localStorage.setItem("admin_globals", JSON.stringify(globalsConfig));
+                        if (typeof window !== "undefined") {
+                          window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_globals" } }));
+                        }
+                      } catch(e){}
                       showNotification("Global site configurations updated!");
+                      logActivity("Updated global branding & site navigation configuration");
                     }}
                     className="px-6 py-2.5 rounded-full bg-brand-pink text-white text-xs font-bold hover:shadow-brand-glow transition-all flex items-center cursor-pointer"
                   >
@@ -3640,6 +3722,9 @@ export default function AdminDashboardPage() {
               }
               setServicesList(updated);
               localStorage.setItem("admin_services", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_services" } }));
+              }
               setEditingService(null);
             }} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3763,6 +3848,9 @@ export default function AdminDashboardPage() {
               }
               setPagesList(updated);
               localStorage.setItem("admin_pages", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_pages" } }));
+              }
               setEditingPage(null);
             }} className="space-y-4 text-xs">
               
@@ -3852,31 +3940,321 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              {/* Row 5: Primary CTA Button */}
+              {/* Row 5: Dynamic Hero Graphic Banner Upload */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+                <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Page Hero Graphic & Banner</span>
+                <GraphicUploadField
+                  label="Hero Graphic / Banner Image"
+                  value={editingPage.heroGraphic || ""}
+                  onChange={(url) => setEditingPage({ ...editingPage, heroGraphic: url })}
+                  altValue={editingPage.heroGraphicAlt || ""}
+                  onAltChange={(alt) => setEditingPage({ ...editingPage, heroGraphicAlt: alt })}
+                  aspectRatio="wide"
+                  helperText="Upload a banner or graphic from your computer (auto-saved to public/uploads/). This graphic displays directly in the page hero header."
+                />
+              </div>
+
+              {/* Row 6: Navigation Linking & Placement Settings */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">Navigation Menu Linking</span>
+                  <span className="text-[10px] text-slate-500">Decide Header & Footer Placement</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Header Nav Option */}
+                  <div className="p-3 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-2">
+                    <label className="flex items-center space-x-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!!editingPage.linkToHeader}
+                        onChange={(e) => setEditingPage({
+                          ...editingPage,
+                          linkToHeader: e.target.checked,
+                          headerNavLabel: editingPage.headerNavLabel || editingPage.title
+                        })}
+                        className="rounded text-brand-pink focus:ring-brand-pink w-4 h-4 cursor-pointer"
+                      />
+                      <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                        Show in Header Navigation
+                      </span>
+                    </label>
+                    {editingPage.linkToHeader && (
+                      <div className="pt-1">
+                        <label className="block text-[10px] font-semibold text-slate-500 mb-1">Header Link Label</label>
+                        <input
+                          type="text"
+                          value={editingPage.headerNavLabel || ""}
+                          onChange={(e) => setEditingPage({ ...editingPage, headerNavLabel: e.target.value })}
+                          placeholder={editingPage.title || "e.g. Products"}
+                          className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer Nav Option */}
+                  <div className="p-3 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-2">
+                    <label className="flex items-center space-x-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!!editingPage.linkToFooter}
+                        onChange={(e) => setEditingPage({
+                          ...editingPage,
+                          linkToFooter: e.target.checked,
+                          footerCategory: editingPage.footerCategory || (editingPage.slug.includes("policy") || editingPage.slug.includes("terms") ? "Legal" : "Company"),
+                          footerNavLabel: editingPage.footerNavLabel || editingPage.title
+                        })}
+                        className="rounded text-brand-pink focus:ring-brand-pink w-4 h-4 cursor-pointer"
+                      />
+                      <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                        Show in Footer Navigation
+                      </span>
+                    </label>
+                    {editingPage.linkToFooter && (
+                      <div className="pt-1 space-y-2">
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-1">Footer Column Category</label>
+                          <select
+                            value={editingPage.footerCategory || "Company"}
+                            onChange={(e) => setEditingPage({ ...editingPage, footerCategory: e.target.value as any })}
+                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                          >
+                            <option value="Legal">Legal & Policies (Privacy, Terms, DPDP)</option>
+                            <option value="Company">Company (About, Team, Careers)</option>
+                            <option value="Quick Links">Quick Links</option>
+                            <option value="Services">Services Hub</option>
+                            <option value="Products">Proprietary Products</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-1">Footer Link Label</label>
+                          <input
+                            type="text"
+                            value={editingPage.footerNavLabel || ""}
+                            onChange={(e) => setEditingPage({ ...editingPage, footerNavLabel: e.target.value })}
+                            placeholder={editingPage.title || "e.g. Terms"}
+                            className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 7: CTA Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Button Label</label>
+                <div className="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10">
+                  <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Primary CTA Button</span>
                   <input
                     type="text"
                     value={editingPage.primaryCtaText || ""}
                     onChange={(e) => setEditingPage({ ...editingPage, primaryCtaText: e.target.value })}
-                    placeholder="e.g. Get a Proposal"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                    placeholder="Button Label (e.g. Get a Proposal)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs"
                   />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Primary CTA Destination Link</label>
                   <input
                     type="text"
                     value={editingPage.primaryCtaLink || ""}
                     onChange={(e) => setEditingPage({ ...editingPage, primaryCtaLink: e.target.value })}
-                    placeholder="e.g. /contact"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink font-mono"
+                    placeholder="Destination (e.g. /contact)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs font-mono"
+                  />
+                </div>
+                <div className="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10">
+                  <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Secondary CTA Button</span>
+                  <input
+                    type="text"
+                    value={editingPage.secondaryCtaText || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, secondaryCtaText: e.target.value })}
+                    placeholder="Button Label (e.g. Explore Services)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={editingPage.secondaryCtaLink || ""}
+                    onChange={(e) => setEditingPage({ ...editingPage, secondaryCtaLink: e.target.value })}
+                    placeholder="Destination (e.g. #services)"
+                    className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs font-mono"
                   />
                 </div>
               </div>
 
-              {/* Row 6: SEO Metadata */}
+              {/* Row 8: General Rich Content Body (Optional) */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  General Body Content (Markdown / Text)
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingPage.content || ""}
+                  onChange={(e) => setEditingPage({ ...editingPage, content: e.target.value })}
+                  placeholder="Optional free-form text or introduction displayed above structured sections..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-brand-pink"
+                />
+              </div>
+
+              {/* Row 9: Dynamic Policy Clauses & Structured Sections */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Structured Policy Clauses / Page Sections</span>
+                    <p className="text-[11px] text-slate-500">Edit individual clauses for policies or modular content cards</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const currentSections = editingPage.sections || [];
+                      const newSec: PageSectionItem = {
+                        id: `sec-${Date.now()}`,
+                        title: `Section ${currentSections.length + 1}`,
+                        subtitle: "",
+                        content: "",
+                        bulletPoints: []
+                      };
+                      setEditingPage({
+                        ...editingPage,
+                        sections: [...currentSections, newSec]
+                      });
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-brand-pink/15 text-brand-pink hover:bg-brand-pink hover:text-white text-[11px] font-bold border border-brand-pink/30 flex items-center space-x-1 cursor-pointer transition-all"
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    <span>Add Section Clause</span>
+                  </button>
+                </div>
+
+                {(!editingPage.sections || editingPage.sections.length === 0) ? (
+                  <div className="p-4 rounded-xl border border-dashed border-slate-300 dark:border-white/10 text-center text-slate-500 text-xs">
+                    No structured clauses added yet. Click &quot;Add Section Clause&quot; to build legal clauses or modular cards.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {editingPage.sections.map((sec, sIdx) => (
+                      <div key={sec.id || sIdx} className="p-3.5 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-xs text-brand-pink">
+                            Clause #{sIdx + 1}: {sec.title || "Untitled"}
+                          </span>
+                          <div className="flex items-center space-x-1">
+                            {sIdx > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const secs = [...(editingPage.sections || [])];
+                                  const tmp = secs[sIdx - 1];
+                                  secs[sIdx - 1] = secs[sIdx];
+                                  secs[sIdx] = tmp;
+                                  setEditingPage({ ...editingPage, sections: secs });
+                                }}
+                                className="px-2 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-white/10 hover:bg-brand-pink hover:text-white cursor-pointer"
+                                title="Move Up"
+                              >
+                                ↑
+                              </button>
+                            )}
+                            {sIdx < (editingPage.sections?.length || 0) - 1 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const secs = [...(editingPage.sections || [])];
+                                  const tmp = secs[sIdx + 1];
+                                  secs[sIdx + 1] = secs[sIdx];
+                                  secs[sIdx] = tmp;
+                                  setEditingPage({ ...editingPage, sections: secs });
+                                }}
+                                className="px-2 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-white/10 hover:bg-brand-pink hover:text-white cursor-pointer"
+                                title="Move Down"
+                              >
+                                ↓
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const filtered = (editingPage.sections || []).filter((_, idx) => idx !== sIdx);
+                                setEditingPage({ ...editingPage, sections: filtered });
+                              }}
+                              className="p-1 text-red-500 hover:bg-red-500/10 rounded cursor-pointer ml-1"
+                              title="Delete clause"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Clause Title *</label>
+                            <input
+                              type="text"
+                              required
+                              value={sec.title}
+                              onChange={(e) => {
+                                const secs = [...(editingPage.sections || [])];
+                                secs[sIdx] = { ...secs[sIdx], title: e.target.value };
+                                setEditingPage({ ...editingPage, sections: secs });
+                              }}
+                              placeholder="e.g. Information We Collect"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Subtitle / Sub-category</label>
+                            <input
+                              type="text"
+                              value={sec.subtitle || ""}
+                              onChange={(e) => {
+                                const secs = [...(editingPage.sections || [])];
+                                secs[sIdx] = { ...secs[sIdx], subtitle: e.target.value };
+                                setEditingPage({ ...editingPage, sections: secs });
+                              }}
+                              placeholder="e.g. Data Collection & Processing"
+                              className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Clause Paragraph / Explanation</label>
+                          <textarea
+                            rows={2}
+                            value={sec.content || ""}
+                            onChange={(e) => {
+                              const secs = [...(editingPage.sections || [])];
+                              secs[sIdx] = { ...secs[sIdx], content: e.target.value };
+                              setEditingPage({ ...editingPage, sections: secs });
+                            }}
+                            placeholder="Detailed text describing this clause..."
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Bullet Points (One per line)</label>
+                          <textarea
+                            rows={2}
+                            value={(sec.bulletPoints || []).join("\n")}
+                            onChange={(e) => {
+                              const secs = [...(editingPage.sections || [])];
+                              secs[sIdx] = {
+                                ...secs[sIdx],
+                                bulletPoints: e.target.value.split("\n").filter(b => b.trim().length > 0)
+                              };
+                              setEditingPage({ ...editingPage, sections: secs });
+                            }}
+                            placeholder="Point 1&#10;Point 2&#10;Point 3"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-brand-pink"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Row 10: SEO Metadata */}
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
                 <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Search Engine Optimization (SEO)</span>
                 <div>
@@ -3901,7 +4279,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Row 7: Layout Blocks */}
+              {/* Row 11: Layout Blocks */}
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   Page Builder Blocks Included
@@ -3965,6 +4343,9 @@ export default function AdminDashboardPage() {
                           const updated = pagesList.filter(p => p.id !== editingPage.id);
                           setPagesList(updated);
                           localStorage.setItem("admin_pages", JSON.stringify(updated));
+                          if (typeof window !== "undefined") {
+                            window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_pages" } }));
+                          }
                           showNotification(`Deleted page: ${editingPage.title}`);
                           logActivity(`Deleted page template: ${editingPage.title} (${editingPage.slug})`);
                           setEditingPage(null);
@@ -4102,6 +4483,9 @@ export default function AdminDashboardPage() {
               }
               setPortfolioList(updated);
               localStorage.setItem("admin_portfolios", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_portfolios" } }));
+              }
               setEditingPortfolio(null);
             }} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4">
@@ -4127,7 +4511,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Headline Metric *</label>
                   <input
@@ -4136,17 +4520,29 @@ export default function AdminDashboardPage() {
                     value={editingPortfolio.metrics}
                     onChange={(e) => setEditingPortfolio({ ...editingPortfolio, metrics: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    placeholder="e.g. 4.8x Conversion Rate"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Image Path</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Live Demo / Project URL</label>
                   <input
                     type="text"
-                    value={editingPortfolio.image}
-                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, image: e.target.value })}
+                    value={editingPortfolio.liveUrl || ""}
+                    onChange={(e) => setEditingPortfolio({ ...editingPortfolio, liveUrl: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    placeholder="https://..."
                   />
                 </div>
+              </div>
+
+              <div>
+                <GraphicUploadField
+                  label="Case Study Hero Graphic / Preview Banner"
+                  value={editingPortfolio.image}
+                  onChange={(url) => setEditingPortfolio({ ...editingPortfolio, image: url })}
+                  aspectRatio="video"
+                  helperText="Upload showcase preview graphic for this portfolio case study (auto-saved to public/uploads/)."
+                />
               </div>
 
               <div>
@@ -4171,14 +4567,33 @@ export default function AdminDashboardPage() {
       {/* 5. BLOG EDIT MODAL */}
       {editingBlog && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8">
+          <div className="bg-white dark:bg-[#10101a] border border-slate-200 dark:border-white/10 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl space-y-5 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
-              <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
-                {isNewBlog ? "Create Article" : `Edit Article: ${editingBlog.title}`}
-              </h3>
-              <button onClick={() => setEditingBlog(null)} className="p-2 rounded-xl text-slate-500">
-                <X className="w-5 h-5" />
-              </button>
+              <div>
+                <h3 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+                  {isNewBlog ? "Create Tech Article" : `Edit Article: ${editingBlog.title}`}
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Route: <span className="font-mono text-brand-pink">/blogs/{editingBlog.slug}</span>
+                </p>
+              </div>
+              <div className="flex items-center space-x-2">
+                {editingBlog.slug && (
+                  <Link
+                    href={`/blogs/${editingBlog.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1.5 rounded-xl glass-panel border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-brand-pink text-xs font-semibold flex items-center space-x-1 shadow-sm transition-all"
+                  >
+                    <Eye className="w-3.5 h-3.5 text-brand-pink" />
+                    <span>View Post</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </Link>
+                )}
+                <button onClick={() => setEditingBlog(null)} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <form onSubmit={(e) => {
@@ -4187,60 +4602,243 @@ export default function AdminDashboardPage() {
               if (isNewBlog) {
                 updated = [editingBlog, ...blogList];
                 showNotification(`Added blog post: ${editingBlog.title}`);
+                logActivity(`Published new blog article: ${editingBlog.title}`);
               } else {
                 updated = blogList.map(b => b.id === editingBlog.id ? editingBlog : b);
                 showNotification(`Saved blog post: ${editingBlog.title}`);
+                logActivity(`Updated blog article: ${editingBlog.title}`);
               }
               setBlogList(updated);
               localStorage.setItem("admin_blogs", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_blogs" } }));
+              }
               setEditingBlog(null);
             }} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-4">
+              
+              {/* Row 1: Title & Slug */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Title *</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Article Title *</label>
                   <input
                     type="text"
                     required
                     value={editingBlog.title}
-                    onChange={(e) => setEditingBlog({ ...editingBlog, title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    onChange={(e) => {
+                      const newTitle = e.target.value;
+                      setEditingBlog({
+                        ...editingBlog,
+                        title: newTitle,
+                        slug: isNewBlog && !editingBlog.slug ? newTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : editingBlog.slug
+                      });
+                    }}
+                    placeholder="e.g. Next.js 15 Server Actions & Enterprise ERP Performance"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Slug *</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Route Slug *</label>
                   <input
                     type="text"
                     required
                     value={editingBlog.slug}
-                    onChange={(e) => setEditingBlog({ ...editingBlog, slug: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    onChange={(e) => setEditingBlog({ ...editingBlog, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })}
+                    placeholder="nextjs-15-enterprise-erp"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
                   />
                 </div>
               </div>
 
+              {/* Row 2: Category & Featured Toggle */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Category *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingBlog.category}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
+                    placeholder="e.g. Web & App Development, Enterprise ERP, UI/UX & Design"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+                <div className="flex items-center pt-6">
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!editingBlog.featured}
+                      onChange={(e) => setEditingBlog({ ...editingBlog, featured: e.target.checked })}
+                      className="rounded text-brand-pink focus:ring-brand-pink w-4 h-4 cursor-pointer"
+                    />
+                    <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                      Featured Spotlight
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Row 3: Cover Graphic Banner Upload */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-2">
+                <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Article Cover Graphic</span>
+                <GraphicUploadField
+                  label="Cover Image"
+                  value={editingBlog.coverImage || ""}
+                  onChange={(url) => setEditingBlog({ ...editingBlog, coverImage: url })}
+                  aspectRatio="video"
+                  helperText="Upload blog cover image (drag & drop or choose from computer). Saved directly into public/uploads/."
+                />
+              </div>
+
+              {/* Row 4: Publishing Metadata */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Publish Date</label>
+                  <input
+                    type="text"
+                    value={editingBlog.publishedAt || ""}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, publishedAt: e.target.value })}
+                    placeholder="e.g. April 14, 2026"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Estimated Read Time</label>
+                  <input
+                    type="text"
+                    value={editingBlog.readTime || ""}
+                    onChange={(e) => setEditingBlog({ ...editingBlog, readTime: e.target.value })}
+                    placeholder="e.g. 6 min read"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                  />
+                </div>
+              </div>
+
+              {/* Row 5: Author Info & Avatar Upload */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/[0.06] space-y-3">
+                <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider block">Author Attribution</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Author Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={editingBlog.author?.name || ""}
+                      onChange={(e) => setEditingBlog({
+                        ...editingBlog,
+                        author: {
+                          ...editingBlog.author,
+                          name: e.target.value,
+                          role: editingBlog.author?.role || "Software Architect",
+                          avatar: editingBlog.author?.avatar || ""
+                        }
+                      })}
+                      placeholder="e.g. Siddhesh Khond"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-500 mb-1">Author Role / Title</label>
+                    <input
+                      type="text"
+                      value={editingBlog.author?.role || ""}
+                      onChange={(e) => setEditingBlog({
+                        ...editingBlog,
+                        author: {
+                          ...editingBlog.author,
+                          name: editingBlog.author?.name || "Author",
+                          role: e.target.value,
+                          avatar: editingBlog.author?.avatar || ""
+                        }
+                      })}
+                      placeholder="e.g. Principal Architect"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-black/30 border border-slate-200 dark:border-white/10 text-xs"
+                    />
+                  </div>
+                </div>
+                <GraphicUploadField
+                  label="Author Avatar (Headshot)"
+                  value={editingBlog.author?.avatar || ""}
+                  onChange={(url) => setEditingBlog({
+                    ...editingBlog,
+                    author: {
+                      ...editingBlog.author,
+                      name: editingBlog.author?.name || "Author",
+                      role: editingBlog.author?.role || "Team",
+                      avatar: url
+                    }
+                  })}
+                  aspectRatio="square"
+                  helperText="Upload author portrait (1:1 square). If left blank, author initial will be displayed."
+                />
+              </div>
+
+              {/* Row 6: Excerpt / Summary */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Excerpt / Summary</label>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Excerpt / Summary *</label>
                 <textarea
                   rows={2}
+                  required
                   value={editingBlog.excerpt}
                   onChange={(e) => setEditingBlog({ ...editingBlog, excerpt: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                  placeholder="Concise overview snippet for search results and social cards..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
                 />
               </div>
 
+              {/* Row 7: Tags */}
               <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Article Body Content (Markdown)</label>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tags (Comma-separated)</label>
+                <input
+                  type="text"
+                  value={(editingBlog.tags || []).join(", ")}
+                  onChange={(e) => setEditingBlog({
+                    ...editingBlog,
+                    tags: e.target.value.split(",").map(t => t.trim()).filter(Boolean)
+                  })}
+                  placeholder="e.g. Next.js, Architecture, ERP, SEO"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
+                />
+              </div>
+
+              {/* Row 8: Article Body Content */}
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Article Body Content (Markdown / Text)</label>
                 <textarea
-                  rows={6}
+                  rows={10}
+                  required
                   value={editingBlog.content}
                   onChange={(e) => setEditingBlog({ ...editingBlog, content: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono text-xs"
+                  placeholder="Write full article in Markdown..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-pink"
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-3 border-t border-slate-200 dark:border-white/10">
-                <button type="button" onClick={() => setEditingBlog(null)} className="px-5 py-2 text-slate-500">Cancel</button>
-                <button type="submit" className="px-6 py-2 rounded-xl bg-brand-pink text-white font-bold">Save Article</button>
+              <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10">
+                {!isNewBlog ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirm(`Are you sure you want to delete article: "${editingBlog.title}"?`)) {
+                        const updated = blogList.filter(b => b.id !== editingBlog.id);
+                        setBlogList(updated);
+                        localStorage.setItem("admin_blogs", JSON.stringify(updated));
+                        if (typeof window !== "undefined") {
+                          window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_blogs" } }));
+                        }
+                        showNotification(`Deleted article: ${editingBlog.title}`);
+                        setEditingBlog(null);
+                      }
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white text-xs font-semibold flex items-center space-x-1.5 transition-colors border border-red-500/20 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Article</span>
+                  </button>
+                ) : <div />}
+                <div className="flex items-center space-x-3">
+                  <button type="button" onClick={() => setEditingBlog(null)} className="px-5 py-2 text-slate-500 cursor-pointer">Cancel</button>
+                  <button type="submit" className="px-6 py-2 rounded-xl bg-brand-pink text-white font-bold cursor-pointer hover:shadow-brand-glow transition-all">Save Article</button>
+                </div>
               </div>
             </form>
           </div>
@@ -4272,6 +4870,9 @@ export default function AdminDashboardPage() {
               }
               setFaqList(updated);
               localStorage.setItem("admin_faqs", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_faqs" } }));
+              }
               setEditingFaq(null);
             }} className="space-y-4 text-xs">
               <div>
@@ -4549,18 +5150,53 @@ export default function AdminDashboardPage() {
               }
               setMediaList(updated);
               localStorage.setItem("admin_media", JSON.stringify(updated));
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("webiz_content_sync", { detail: { key: "admin_media" } }));
+              }
               setEditingMedia(null);
             }} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">File Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={editingMedia.name}
-                  onChange={(e) => setEditingMedia({ ...editingMedia, name: e.target.value })}
-                  placeholder="showcase-banner.webp"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
-                />
+              <GraphicUploadField
+                label="Upload Image / Graphic Asset"
+                value={editingMedia.url}
+                onChange={(url: string) => {
+                  const fileNameGuess = url.split("/").pop() || "media-asset";
+                  const ext = fileNameGuess.split(".").pop()?.toUpperCase() || "WEBP";
+                  setEditingMedia({
+                    ...editingMedia,
+                    url: url,
+                    name: editingMedia.name || fileNameGuess,
+                    altText: editingMedia.altText || fileNameGuess.replace(/[-_]/g, ' '),
+                    format: (ext === "PNG" || ext === "PDF" || ext === "SVG") ? ext : "WebP",
+                    uploadedAt: new Date().toISOString().slice(0, 10),
+                  });
+                }}
+                altValue={editingMedia.altText}
+                onAltChange={(alt: string) => setEditingMedia({ ...editingMedia, altText: alt })}
+                aspectRatio="video"
+                helperText="Select or drop any graphic from your device (automatically saved to public/uploads/ or local storage)."
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">File Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingMedia.name}
+                    onChange={(e) => setEditingMedia({ ...editingMedia, name: e.target.value })}
+                    placeholder="showcase-banner.webp"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Format</label>
+                  <input
+                    type="text"
+                    value={editingMedia.format}
+                    onChange={(e) => setEditingMedia({ ...editingMedia, format: e.target.value as any })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                  />
+                </div>
               </div>
 
               <div>
@@ -4577,17 +5213,7 @@ export default function AdminDashboardPage() {
                 />
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Public URL / Path</label>
-                <input
-                  type="text"
-                  value={editingMedia.url}
-                  onChange={(e) => setEditingMedia({ ...editingMedia, url: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 font-mono"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Storage Bucket</label>
                   <select
@@ -4600,12 +5226,13 @@ export default function AdminDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Format</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Approx Dimensions / Size</label>
                   <input
                     type="text"
-                    value={editingMedia.format}
-                    onChange={(e) => setEditingMedia({ ...editingMedia, format: e.target.value as any })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    value={editingMedia.dimensions || "1920x1080"}
+                    onChange={(e) => setEditingMedia({ ...editingMedia, dimensions: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10"
+                    placeholder="e.g. 1920x1080"
                   />
                 </div>
               </div>

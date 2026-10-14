@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { SITE_CONFIG, SERVICES, DEFAULT_HEADER_NAV, HeaderNavItem } from "@/data/site-data";
 import { useTheme } from "@/context/ThemeContext";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface NavbarProps {
   onOpenQuoteModal: (service?: string) => void;
@@ -43,9 +44,10 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
-  const [headerNav, setHeaderNav] = useState<HeaderNavItem[]>(DEFAULT_HEADER_NAV);
-  const [ctaText, setCtaText] = useState("Get a Quote");
   const { theme, toggleTheme, mounted } = useTheme();
+  const { globals, getEffectiveHeaderNav, services } = useSiteContent();
+
+  const effectiveNav = getEffectiveHeaderNav();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,38 +57,9 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const [globals, setGlobals] = useState({
-    announcementEnabled: true,
-    announcementText: "Q4 Enterprise Software & Web Development Booking Open",
-    announcementLink: "",
-    phone: SITE_CONFIG.phoneDisplay,
-  });
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("admin_globals");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setGlobals((prev) => ({
-          ...prev,
-          announcementEnabled: parsed.announcementEnabled !== undefined ? parsed.announcementEnabled : prev.announcementEnabled,
-          announcementText: parsed.announcementText || prev.announcementText,
-          announcementLink: parsed.announcementLink || "",
-          phone: parsed.phone || prev.phone,
-        }));
-        if (parsed.headerNavItems && Array.isArray(parsed.headerNavItems)) {
-          setHeaderNav(parsed.headerNavItems);
-        }
-        if (parsed.headerCtaText) {
-          setCtaText(parsed.headerCtaText);
-        }
-      }
-    } catch (e) {}
-  }, []);
-
   const logoSrc = mounted && theme === "light" 
-    ? "/logo/webiz-dark-logo.png" 
-    : "/logo/webiz-white-logo.png";
+    ? (globals.darkLogoUrl || "/logo/webiz-dark-logo.png")
+    : (globals.whiteLogoUrl || "/logo/webiz-white-logo.png");
 
   return (
     <>
@@ -157,11 +130,12 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
             {/* Desktop Navigation Links */}
             <nav className="hidden lg:flex items-center space-x-1">
-              {headerNav.filter(item => item.enabled).map((item) => {
-                if (item.isMegaMenu) {
+              {effectiveNav.map((item) => {
+                const isServicesMega = item.href === "/services" || item.hasDropdown;
+                if (isServicesMega) {
                   return (
                     <div 
-                      key={item.id}
+                      key={item.href}
                       className="relative group"
                       onMouseEnter={() => setServicesDropdownOpen(true)}
                       onMouseLeave={() => setServicesDropdownOpen(false)}
@@ -190,13 +164,13 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                                 onClick={() => setServicesDropdownOpen(false)}
                                 className="text-xs text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center transition-colors"
                               >
-                                View all {SERVICES.length} services <ArrowRight className="w-3 h-3 ml-1" />
+                                View all {services.length} services <ArrowRight className="w-3 h-3 ml-1" />
                               </Link>
                             </div>
 
                             {/* Submenu Items Grid */}
-                            <div className="grid grid-cols-2 gap-3">
-                              {SERVICES.map((s) => (
+                            <div className="grid grid-cols-2 gap-3 max-h-[380px] overflow-y-auto">
+                              {services.map((s) => (
                                 <Link
                                   key={s.id}
                                   href={`/services/${s.slug}`}
@@ -242,16 +216,11 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
                 return (
                   <Link
-                    key={item.id}
+                    key={item.href}
                     href={item.href}
                     className="px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05] rounded-full transition-all duration-200 flex items-center"
                   >
                     <span>{item.label}</span>
-                    {item.badge && (
-                      <span className="ml-1.5 text-[10px] uppercase font-bold bg-brand-pink/20 text-brand-pink px-1.5 py-0.5 rounded-full border border-brand-pink/30">
-                        {item.badge}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
@@ -289,7 +258,7 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 rounded-full group overflow-hidden bg-gradient-to-r from-brand-pink to-[#ff3d73] hover:shadow-brand-glow cursor-pointer"
               >
                 <span className="relative flex items-center">
-                  <span>{ctaText}</span>
+                  <span>{globals.headerCtaText || "Get a Quote"}</span>
                   <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </button>
@@ -334,19 +303,14 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
         {mobileMenuOpen && (
           <div className="lg:hidden border-b border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#0c0c16] px-4 pt-4 pb-6 space-y-3 mt-3 animate-in slide-in-from-top-4 duration-300 shadow-2xl">
             <div className="grid grid-cols-1 gap-1">
-              {headerNav.filter(item => item.enabled).map((item) => (
+              {effectiveNav.map((item) => (
                 <Link
-                  key={item.id}
+                  key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] flex items-center justify-between"
                 >
                   <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="text-[10px] uppercase font-bold bg-brand-pink/20 text-brand-pink px-1.5 py-0.5 rounded-full border border-brand-pink/30">
-                      {item.badge}
-                    </span>
-                  )}
                 </Link>
               ))}
               <Link
