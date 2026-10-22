@@ -25,6 +25,7 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
   const heroHeadline = homePage?.heroHeadline || "Innovating Code. Engineering Global Digital Growth.";
   const heroSubheadline = homePage?.heroSubheadline || "We engineer high-performance web applications, bespoke enterprise ERPs, cross-platform mobile apps, and high-ROI digital marketing engines built for speed and global scale.";
   const primaryCtaText = homePage?.primaryCtaText || "Get Free Project Estimate";
+  const primaryCtaLink = homePage?.primaryCtaLink;
   const secondaryCtaText = homePage?.secondaryCtaText || "Explore Our Services";
   const secondaryCtaLink = homePage?.secondaryCtaLink || "#services";
   const heroGraphic = homePage?.heroGraphic;
@@ -69,13 +70,23 @@ export default function Hero({ onOpenQuoteModal }: HeroProps) {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-12">
-            <button
-              onClick={onOpenQuoteModal}
-              className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white rounded-full bg-gradient-to-r from-brand-pink via-[#ff3d73] to-brand-pink bg-size-200 hover:shadow-brand-glow transition-all duration-300 group cursor-pointer"
-            >
-              <span>{primaryCtaText}</span>
-              <ArrowRight className="w-5 h-5 ml-2.5 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
+            {primaryCtaLink && !primaryCtaLink.startsWith("#") ? (
+              <Link
+                href={primaryCtaLink}
+                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white rounded-full bg-gradient-to-r from-brand-pink via-[#ff3d73] to-brand-pink bg-size-200 hover:shadow-brand-glow transition-all duration-300 group cursor-pointer"
+              >
+                <span>{primaryCtaText}</span>
+                <ArrowRight className="w-5 h-5 ml-2.5 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            ) : (
+              <button
+                onClick={onOpenQuoteModal}
+                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white rounded-full bg-gradient-to-r from-brand-pink via-[#ff3d73] to-brand-pink bg-size-200 hover:shadow-brand-glow transition-all duration-300 group cursor-pointer"
+              >
+                <span>{primaryCtaText}</span>
+                <ArrowRight className="w-5 h-5 ml-2.5 transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+            )}
 
             <Link
               href={secondaryCtaLink}

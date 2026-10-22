@@ -9,23 +9,27 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { PORTFOLIO_ITEMS, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { Sparkles, ArrowRight, ExternalLink, Zap, Layers, CheckCircle2 } from "lucide-react";
 
 export default function PortfoliosPage() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const { portfolios: livePortfolios } = useSiteContent();
+
+  const allPortfolios = livePortfolios && livePortfolios.length > 0 ? livePortfolios : PORTFOLIO_ITEMS;
 
   const categories = [
-    { id: "all", label: "All Works (10+)" },
+    { id: "all", label: `All Works (${allPortfolios.length}+)` },
     { id: "web", label: "Web Applications" },
     { id: "branding", label: "Brand Identity" },
     { id: "packaging", label: "Packaging & Print" },
   ];
 
   const filteredItems = selectedCategory === "all"
-    ? PORTFOLIO_ITEMS
-    : PORTFOLIO_ITEMS.filter((item) => item.category === selectedCategory);
+    ? allPortfolios
+    : allPortfolios.filter((item) => item.category === selectedCategory);
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">

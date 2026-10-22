@@ -9,6 +9,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { SITE_CONFIG, TEAM_MEMBERS, TESTIMONIALS } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
   Sparkles, 
   ArrowRight, 
@@ -26,6 +27,9 @@ import {
 export default function AboutPage() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
+  const { team: liveTeam, globals } = useSiteContent();
+
+  const activeTeam = liveTeam && liveTeam.length > 0 ? liveTeam : TEAM_MEMBERS;
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">
@@ -157,7 +161,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {TEAM_MEMBERS.map((member) => (
+            {activeTeam.map((member) => (
               <div
                 key={member.id}
                 className="glass-panel p-8 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] hover:border-brand-pink/40 transition-all duration-300 group text-center bg-white/95 dark:bg-slate-900/60 shadow-sm hover:shadow-xl"

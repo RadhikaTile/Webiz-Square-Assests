@@ -7,6 +7,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { CAREER_JOBS, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
   Sparkles, 
   ArrowRight, 
@@ -29,6 +30,9 @@ export default function CareerPage() {
   const [applyModalOpen, setApplyModalOpen] = useState(false);
   const [applicationSuccess, setApplicationSuccess] = useState(false);
 
+  const { jobs: liveJobs, saveApplication } = useSiteContent();
+  const activeJobs = liveJobs && liveJobs.length > 0 ? liveJobs : CAREER_JOBS;
+
   const [applicantForm, setApplicantForm] = useState({
     name: "",
     email: "",
@@ -45,6 +49,16 @@ export default function CareerPage() {
 
   const handleSubmitApplication = (e: React.FormEvent) => {
     e.preventDefault();
+    saveApplication({
+      jobTitle: selectedJob || "General Application",
+      name: applicantForm.name,
+      email: applicantForm.email,
+      phone: applicantForm.phone,
+      portfolioUrl: applicantForm.portfolioUrl,
+      coverNote: applicantForm.coverNote,
+      status: "New",
+      appliedAt: new Date().toISOString(),
+    });
     setApplicationSuccess(true);
   };
 
@@ -114,7 +128,7 @@ export default function CareerPage() {
           <div className="flex items-center justify-between mb-10">
             <div>
               <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white mb-2">
-                Open Career Opportunities ({CAREER_JOBS.length})
+                Open Career Opportunities ({activeJobs.length})
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 Explore open positions across our engineering, design, and marketing teams.
@@ -123,7 +137,7 @@ export default function CareerPage() {
           </div>
 
           <div className="space-y-6">
-            {CAREER_JOBS.map((job) => (
+            {activeJobs.map((job) => (
               <div
                 key={job.id}
                 className="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-200/90 dark:border-white/[0.08] hover:border-brand-pink/40 shadow-sm transition-all duration-300 group"

@@ -9,6 +9,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { SERVICES, SITE_CONFIG, PORTFOLIO_ITEMS, FAQS } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
   ArrowRight, 
   Sparkles, 
@@ -46,7 +47,9 @@ interface ServiceDetailProps {
 
 export default function ServiceDetailPage({ params }: ServiceDetailProps) {
   const resolvedParams = use(params);
-  const service = SERVICES.find((s) => s.slug === resolvedParams.slug);
+  const { services: liveServices, globals, faqs } = useSiteContent();
+  const allServices = liveServices && liveServices.length > 0 ? liveServices : SERVICES;
+  const service = allServices.find((s) => s.slug === resolvedParams.slug);
 
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
@@ -57,7 +60,7 @@ export default function ServiceDetailPage({ params }: ServiceDetailProps) {
   }
 
   // Related services
-  const relatedServices = SERVICES.filter((s) => s.id !== service.id).slice(0, 3);
+  const relatedServices = allServices.filter((s) => s.id !== service.id).slice(0, 3);
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">
@@ -106,7 +109,7 @@ export default function ServiceDetailPage({ params }: ServiceDetailProps) {
             </button>
 
             <a
-              href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hello%20Webiz%20Square%2C%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(service.title)}`}
+              href={`https://wa.me/${(globals.whatsapp || SITE_CONFIG.whatsapp).replace(/[^0-9]/g, '')}?text=Hello%20Webiz%20Square%2C%20I%20would%20like%20to%20inquire%20about%20${encodeURIComponent(service.title)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto px-7 py-4 rounded-full text-base font-semibold text-slate-700 dark:text-slate-200 glass-pill hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/[0.12] transition-all flex items-center justify-center"

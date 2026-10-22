@@ -13,6 +13,7 @@ import {
   ArrowRight 
 } from "lucide-react";
 import { SITE_CONFIG, SERVICES } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface QuoteModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface QuoteModalProps {
 }
 
 export default function QuoteModal({ isOpen, onClose, prefilledService }: QuoteModalProps) {
+  const { saveLead, globals, services: liveServices } = useSiteContent();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -53,11 +55,40 @@ export default function QuoteModal({ isOpen, onClose, prefilledService }: QuoteM
     e.preventDefault();
     setLoading(true);
 
-    // Simulated quick submission
+    // 1. Immediately persist to LocalStorage admin CRM
+    saveLead({
+      name,
+      email,
+      phone,
+      service,
+      budget,
+      timeline,
+      message,
+      source: "quote_modal",
+      status: "New",
+      createdAt: new Date().toISOString(),
+    });
+
+    // 2. Also send to API endpoint asynchronously
+    fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        email,
+        phone,
+        service,
+        budget,
+        timeline,
+        message,
+        source: "quote_modal",
+      }),
+    }).catch(() => {});
+
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
-    }, 600);
+    }, 400);
   };
 
   return (
@@ -95,7 +126,7 @@ export default function QuoteModal({ isOpen, onClose, prefilledService }: QuoteM
                 Need urgent technical scoping today?
               </span>
               <a
-                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20just%20submitted%20a%20quote%20request%20for%20${encodeURIComponent(service)}`}
+                href={`https://wa.me/${(globals.whatsapp || SITE_CONFIG.whatsapp).replace(/[^0-9]/g, '')}?text=Hi%20Webiz%20Square%2C%20I%20just%20submitted%20a%20quote%20request%20for%20${encodeURIComponent(service)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"

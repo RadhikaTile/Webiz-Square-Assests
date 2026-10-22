@@ -12,6 +12,7 @@ import {
   CheckCircle2 
 } from "lucide-react";
 import { PORTFOLIO_ITEMS, PortfolioItem } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface PortfolioSectionProps {
   onOpenQuoteModal: (projectName?: string) => void;
@@ -22,10 +23,13 @@ type PortfolioFilter = "all" | "web" | "erp" | "branding" | "packaging";
 export default function PortfolioSection({ onOpenQuoteModal }: PortfolioSectionProps) {
   const [activeFilter, setActiveFilter] = useState<PortfolioFilter>("all");
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(null);
+  const { portfolios: livePortfolios } = useSiteContent();
+
+  const allPortfolios = livePortfolios && livePortfolios.length > 0 ? livePortfolios : PORTFOLIO_ITEMS;
 
   const filteredItems = activeFilter === "all"
-    ? PORTFOLIO_ITEMS
-    : PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter);
+    ? allPortfolios
+    : allPortfolios.filter((item) => item.category === activeFilter);
 
   return (
     <section id="portfolio" className="py-24 bg-slate-50 dark:bg-[#090910] relative overflow-hidden border-t border-slate-200/80 dark:border-white/[0.06] transition-colors duration-300">

@@ -115,8 +115,11 @@ interface SiteContentContextType {
   saveGlobals: (globals: Partial<SiteGlobalsConfig>) => void;
   saveMediaItem: (item: MediaAsset) => void;
   deleteMediaItem: (id: string) => void;
+  // Lead & Career applicant operations
+  saveLead: (lead: any) => void;
+  saveApplication: (app: any) => void;
   // Navigation helpers
-  getEffectiveHeaderNav: () => { label: string; href: string; hasDropdown?: boolean }[];
+  getEffectiveHeaderNav: () => { label: string; href: string; hasDropdown?: boolean; isMegaMenu?: boolean; badge?: string }[];
   getEffectiveFooterNav: () => {
     quickLinks: { label: string; href: string }[];
     services: { label: string; href: string }[];
@@ -144,6 +147,8 @@ const STORAGE_KEYS = {
   JOBS: "admin_jobs",
   GLOBALS: "admin_globals",
   MEDIA: "admin_media",
+  LEADS: "admin_leads",
+  APPLICATIONS: "admin_applications",
 };
 
 export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -218,6 +223,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setGlobals((prev) => ({
           ...prev,
           ...parsed,
+          copyrightText: parsed.footerCopyright || parsed.copyrightText || prev.copyrightText,
           headerNavItems: Array.isArray(parsed.headerNavItems) ? parsed.headerNavItems : DEFAULT_HEADER_NAV,
           footerNavItems: Array.isArray(parsed.footerNavItems) ? parsed.footerNavItems : DEFAULT_FOOTER_NAV,
         }));
@@ -228,6 +234,26 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setIsLoaded(true);
     }
   }, []);
+
+  // Real-time favicon sync to browser tab
+  useEffect(() => {
+    if (typeof window !== "undefined" && globals.faviconUrl) {
+      try {
+        const favUrl = globals.faviconUrl;
+        const existingIcons = document.querySelectorAll<HTMLLinkElement>("link[rel*='icon']");
+        if (existingIcons.length > 0) {
+          existingIcons.forEach((link) => {
+            link.href = favUrl;
+          });
+        } else {
+          const link = document.createElement("link");
+          link.rel = "shortcut icon";
+          link.href = favUrl;
+          document.head.appendChild(link);
+        }
+      } catch (err) {}
+    }
+  }, [globals.faviconUrl]);
 
   useEffect(() => {
     loadFromStorage();
@@ -460,12 +486,71 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     });
   }, []);
 
+  // Dynamic Lead & Application savers (sync with Admin Suite V2.0)
+  const saveLead = useCallback((lead: any) => {
+    if (typeof window === "undefined") return;
+    try {
+      const stored = localStorage.getItem("admin_leads");
+      const list = stored ? JSON.parse(stored) : [];
+      const newLead = {
+        id: `LEAD-${Date.now().toString().slice(-4)}`,
+        status: "New",
+        priority: "High",
+        source: "Website Lead Form",
+        country: "IN",
+        device: "Desktop",
+        spamScore: 0,
+        duplicate: false,
+        date: "Just now",
+        expectedValue: "₹50,000",
+        assignedTo: "Siddhesh Khond",
+        notes: "Inquiry received via website.",
+        ...lead,
+      };
+      const updated = [newLead, ...list];
+      localStorage.setItem("admin_leads", JSON.stringify(updated));
+      dispatchSync();
+    } catch (e) {
+      console.warn("Could not save lead to localStorage", e);
+    }
+  }, []);
+
+  const saveApplication = useCallback((app: any) => {
+    if (typeof window === "undefined") return;
+    try {
+      const stored = localStorage.getItem("admin_applications");
+      const list = stored ? JSON.parse(stored) : [];
+      const newApp = {
+        id: `APP-${Date.now().toString().slice(-4)}`,
+        status: "New",
+        appliedDate: "Just now",
+        ...app,
+      };
+      const updated = [newApp, ...list];
+      localStorage.setItem("admin_applications", JSON.stringify(updated));
+      dispatchSync();
+    } catch (e) {
+      console.warn("Could not save application to localStorage", e);
+    }
+  }, []);
+
   // Dynamic Header Navigation
   const getEffectiveHeaderNav = useCallback(() => {
-    const baseNav: { label: string; href: string; hasDropdown?: boolean }[] =
+    const rawNav =
       globals.headerNavItems && globals.headerNavItems.length > 0
-        ? [...globals.headerNavItems]
-        : [...DEFAULT_HEADER_NAV];
+        ? globals.headerNavItems
+        : DEFAULT_HEADER_NAV;
+
+    // Filter enabled items only & map mega menu / dropdown flag
+    const baseNav: { label: string; href: string; hasDropdown?: boolean; isMegaMenu?: boolean; badge?: string }[] = rawNav
+      .filter((n) => n.enabled !== false)
+      .map((n) => ({
+        label: n.label,
+        href: n.href,
+        hasDropdown: Boolean(n.isMegaMenu || n.href === "/services"),
+        isMegaMenu: Boolean(n.isMegaMenu || n.href === "/services"),
+        badge: n.badge,
+      }));
 
     const currentHrefs = new Set(baseNav.map((n) => n.href));
 
@@ -476,6 +561,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           label: p.headerNavLabel || p.title,
           href: p.slug,
           hasDropdown: false,
+          isMegaMenu: false,
         });
         currentHrefs.add(p.slug);
       }
@@ -665,6 +751,8 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       saveGlobals,
       saveMediaItem,
       deleteMediaItem,
+      saveLead,
+      saveApplication,
       getEffectiveHeaderNav,
       getEffectiveFooterNav,
       resetAllToDefaults,
@@ -699,6 +787,8 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       saveGlobals,
       saveMediaItem,
       deleteMediaItem,
+      saveLead,
+      saveApplication,
       getEffectiveHeaderNav,
       getEffectiveFooterNav,
       resetAllToDefaults,

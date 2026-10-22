@@ -3,10 +3,14 @@
 import React, { useState, useEffect } from "react";
 import { MessageSquare, X, Send } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 export default function WhatsAppWidget() {
   const [showTooltip, setShowTooltip] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
+  const { globals } = useSiteContent();
+
+  const whatsappNumber = (globals?.whatsapp || SITE_CONFIG.whatsapp).replace(/[^0-9]/g, "");
 
   useEffect(() => {
     // Show prompt after 4 seconds if not interacted
@@ -22,7 +26,7 @@ export default function WhatsAppWidget() {
     setHasInteracted(true);
     setShowTooltip(false);
     window.open(
-      `https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20am%20interested%20in%20discussing%20a%20software%20%2F%20web%20development%20project.`,
+      `https://wa.me/${whatsappNumber}?text=Hi%20Webiz%20Square%2C%20I%20am%20interested%20in%20discussing%20a%20software%20%2F%20web%20development%20project.`,
       "_blank"
     );
   };

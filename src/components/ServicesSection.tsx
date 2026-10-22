@@ -16,6 +16,7 @@ import {
   Layers
 } from "lucide-react";
 import { SERVICES, ServiceItem } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface ServicesSectionProps {
   onOpenQuoteModal: (serviceName?: string) => void;
@@ -36,10 +37,12 @@ type CategoryFilter = "all" | "development" | "enterprise" | "marketing" | "desi
 
 export default function ServicesSection({ onOpenQuoteModal }: ServicesSectionProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const { services: liveServices } = useSiteContent();
+  const allServices = liveServices && liveServices.length > 0 ? liveServices : SERVICES;
 
   const filteredServices = activeCategory === "all" 
-    ? SERVICES 
-    : SERVICES.filter((s) => s.category === activeCategory);
+    ? allServices 
+    : allServices.filter((s) => s.category === activeCategory);
 
   return (
     <section id="services" className="py-24 bg-slate-50 dark:bg-[#07070b] relative overflow-hidden transition-colors duration-300">

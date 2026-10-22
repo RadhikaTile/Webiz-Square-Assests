@@ -84,15 +84,15 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
 
             <div className="hidden md:flex items-center space-x-6 text-slate-600 dark:text-slate-400">
               <a 
-                href={`tel:${globals.phone.replace(/\s+/g, '')}`} 
+                href={`tel:${(globals.phone || SITE_CONFIG.phone).replace(/\s+/g, '')}`} 
                 className="flex items-center hover:text-slate-900 dark:hover:text-white transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 mr-1.5 text-brand-pink" />
-                <span>{globals.phone}</span>
+                <span>{globals.phone || SITE_CONFIG.phoneDisplay}</span>
               </a>
               <span className="text-slate-300 dark:text-slate-600">|</span>
               <a 
-                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20would%20like%20to%20discuss%20a%20project`}
+                href={`https://wa.me/${globals.whatsapp || SITE_CONFIG.whatsapp}?text=Hi%20Webiz%20Square%2C%20I%20would%20like%20to%20discuss%20a%20project`}
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors flex items-center"
@@ -253,15 +253,27 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 Admin
               </Link>
 
-              <button
-                onClick={() => onOpenQuoteModal()}
-                className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 rounded-full group overflow-hidden bg-gradient-to-r from-brand-pink to-[#ff3d73] hover:shadow-brand-glow cursor-pointer"
-              >
-                <span className="relative flex items-center">
-                  <span>{globals.headerCtaText || "Get a Quote"}</span>
-                  <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </button>
+              {globals.headerCtaLink && globals.headerCtaLink.startsWith("/") && globals.headerCtaLink !== "#quote" ? (
+                <Link
+                  href={globals.headerCtaLink}
+                  className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 rounded-full group overflow-hidden bg-gradient-to-r from-brand-pink to-[#ff3d73] hover:shadow-brand-glow cursor-pointer"
+                >
+                  <span className="relative flex items-center">
+                    <span>{globals.headerCtaText || "Get a Quote"}</span>
+                    <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  onClick={() => onOpenQuoteModal()}
+                  className="relative inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 rounded-full group overflow-hidden bg-gradient-to-r from-brand-pink to-[#ff3d73] hover:shadow-brand-glow cursor-pointer"
+                >
+                  <span className="relative flex items-center">
+                    <span>{globals.headerCtaText || "Get a Quote"}</span>
+                    <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Mobile Actions (Theme toggle + Quote + Hamburger) */}
@@ -282,12 +294,21 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
                 )}
               </button>
 
-              <button
-                onClick={() => onOpenQuoteModal()}
-                className="px-3 py-1.5 text-xs font-semibold text-white bg-brand-pink rounded-full cursor-pointer"
-              >
-                Quote
-              </button>
+              {globals.headerCtaLink && globals.headerCtaLink.startsWith("/") && globals.headerCtaLink !== "#quote" ? (
+                <Link
+                  href={globals.headerCtaLink}
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-brand-pink rounded-full cursor-pointer inline-flex items-center"
+                >
+                  {globals.headerCtaText ? (globals.headerCtaText.length > 12 ? "Quote" : globals.headerCtaText) : "Quote"}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => onOpenQuoteModal()}
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-brand-pink rounded-full cursor-pointer"
+                >
+                  {globals.headerCtaText ? (globals.headerCtaText.length > 12 ? "Quote" : globals.headerCtaText) : "Quote"}
+                </button>
+              )}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="p-2 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
@@ -323,22 +344,32 @@ export default function Navbar({ onOpenQuoteModal }: NavbarProps) {
             </div>
 
             <div className="pt-4 border-t border-slate-200 dark:border-white/[0.08] flex flex-col space-y-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenQuoteModal();
-                }}
-                className="w-full py-3 text-center text-sm font-semibold text-white bg-gradient-to-r from-brand-pink to-[#ff3d73] rounded-xl shadow-brand-glow"
-              >
-                Request Free Estimate
-              </button>
+              {globals.headerCtaLink && globals.headerCtaLink.startsWith("/") && globals.headerCtaLink !== "#quote" ? (
+                <Link
+                  href={globals.headerCtaLink}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full py-3 text-center text-sm font-semibold text-white bg-gradient-to-r from-brand-pink to-[#ff3d73] rounded-xl shadow-brand-glow block"
+                >
+                  {globals.headerCtaText || "Get a Quote"}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenQuoteModal();
+                  }}
+                  className="w-full py-3 text-center text-sm font-semibold text-white bg-gradient-to-r from-brand-pink to-[#ff3d73] rounded-xl shadow-brand-glow"
+                >
+                  {globals.headerCtaText || "Request Free Estimate"}
+                </button>
+              )}
 
               <a
-                href={`tel:${SITE_CONFIG.phone.replace(/\s+/g, '')}`}
+                href={`tel:${(globals.phone || SITE_CONFIG.phone).replace(/\s+/g, '')}`}
                 className="w-full py-2.5 text-center text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-xl flex items-center justify-center"
               >
                 <Phone className="w-3.5 h-3.5 mr-2 text-brand-pink" />
-                <span>Call {SITE_CONFIG.phoneDisplay}</span>
+                <span>Call {globals.phone || SITE_CONFIG.phoneDisplay}</span>
               </a>
             </div>
           </div>

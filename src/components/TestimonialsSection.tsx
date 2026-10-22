@@ -11,6 +11,7 @@ import {
   ChevronRight 
 } from "lucide-react";
 import { TESTIMONIALS, TestimonialItem } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 const allFeedback: TestimonialItem[] = [
   ...TESTIMONIALS,
@@ -39,13 +40,16 @@ const allFeedback: TestimonialItem[] = [
 const AUTO_SLIDE_INTERVAL = 3500; // 3.5 seconds
 
 export default function TestimonialsSection() {
+  const { testimonials: liveTestimonials } = useSiteContent();
+  const feedbackList = liveTestimonials && liveTestimonials.length > 0 ? liveTestimonials : allFeedback;
+
   const [startIndex, setStartIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [itemsPerPage, setItemsPerPage] = useState(3);
   const [mounted, setMounted] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const totalItems = allFeedback.length; // 6 items
+  const totalItems = feedbackList.length;
 
   useEffect(() => {
     setMounted(true);
@@ -83,9 +87,13 @@ export default function TestimonialsSection() {
 
   // Generate visible cards wrapping cyclically
   const visibleCards: TestimonialItem[] = [];
-  for (let i = 0; i < itemsPerPage; i++) {
-    const itemIndex = (startIndex + i) % totalItems;
-    visibleCards.push(allFeedback[itemIndex]);
+  if (totalItems > 0) {
+    for (let i = 0; i < Math.min(itemsPerPage, totalItems); i++) {
+      const itemIndex = (startIndex + i) % totalItems;
+      if (feedbackList[itemIndex]) {
+        visibleCards.push(feedbackList[itemIndex]);
+      }
+    }
   }
 
   // Touch handlers for mobile swipe

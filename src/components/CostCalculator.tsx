@@ -11,12 +11,14 @@ import {
   DollarSign, 
   Send 
 } from "lucide-react";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface CostCalculatorProps {
   onOpenQuoteModal: (details?: string) => void;
 }
 
 export default function CostCalculator({ onOpenQuoteModal }: CostCalculatorProps) {
+  const { saveLead } = useSiteContent();
   const [serviceType, setServiceType] = useState<string>("web");
   const [scale, setScale] = useState<string>("growth");
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(["seo", "cms"]);
@@ -86,6 +88,35 @@ export default function CostCalculator({ onOpenQuoteModal }: CostCalculatorProps
   const handleInstantSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientContact) return;
+
+    saveLead({
+      name: clientName || "Estimate Prospect",
+      email: clientContact.includes("@") ? clientContact : "",
+      phone: !clientContact.includes("@") ? clientContact : "",
+      service: `Cost Calculator: ${serviceType.toUpperCase()} (${scale})`,
+      budget: `₹${calculatedEstimate.inr} / $${calculatedEstimate.usd}`,
+      timeline: `${calculatedEstimate.weeks} Weeks (${timeline})`,
+      message: `Selected features: ${selectedFeatures.join(", ")}`,
+      source: "cost_calculator",
+      status: "New",
+      createdAt: new Date().toISOString(),
+    });
+
+    fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: clientName || "Estimate Prospect",
+        email: clientContact.includes("@") ? clientContact : "calculator-lead@webizsquare.com",
+        phone: clientContact,
+        service: `Calculator: ${serviceType}`,
+        budget: `₹${calculatedEstimate.inr}`,
+        timeline: `${calculatedEstimate.weeks} Weeks`,
+        message: `Features: ${selectedFeatures.join(", ")}`,
+        source: "cost_calculator",
+      }),
+    }).catch(() => {});
+
     setSubmitted(true);
   };
 

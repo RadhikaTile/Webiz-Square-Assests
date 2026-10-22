@@ -3,9 +3,12 @@
 import React, { useState } from "react";
 import { ChevronDown, Sparkles, HelpCircle } from "lucide-react";
 import { FAQS } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 export default function FaqSection() {
-  const [openFaq, setOpenFaq] = useState<string | null>(FAQS[0].id);
+  const { faqs: liveFaqs } = useSiteContent();
+  const activeFaqs = liveFaqs && liveFaqs.length > 0 ? liveFaqs : FAQS;
+  const [openFaq, setOpenFaq] = useState<string | null>(activeFaqs[0]?.id || null);
 
   const toggleFaq = (id: string) => {
     setOpenFaq(openFaq === id ? null : id);
@@ -39,7 +42,7 @@ export default function FaqSection() {
 
         {/* FAQ Accordion List */}
         <div className="space-y-4">
-          {FAQS.map((faq) => {
+          {activeFaqs.map((faq) => {
             const isOpen = openFaq === faq.id;
             return (
               <div

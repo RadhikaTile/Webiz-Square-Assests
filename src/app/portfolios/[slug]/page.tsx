@@ -10,6 +10,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { PORTFOLIO_ITEMS, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
   ArrowRight, 
   Sparkles, 
@@ -29,7 +30,9 @@ interface PortfolioDetailProps {
 
 export default function PortfolioDetailPage({ params }: PortfolioDetailProps) {
   const resolvedParams = use(params);
-  const item = PORTFOLIO_ITEMS.find((p) => p.id === resolvedParams.slug);
+  const { portfolios: livePortfolios } = useSiteContent();
+  const allPortfolios = livePortfolios && livePortfolios.length > 0 ? livePortfolios : PORTFOLIO_ITEMS;
+  const item = allPortfolios.find((p) => p.id === resolvedParams.slug);
 
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);

@@ -10,6 +10,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { BLOG_POSTS, BLOG_CATEGORIES, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { Sparkles, ArrowRight, Clock, Calendar, Tag, User, ChevronRight, BookOpen } from "lucide-react";
 
 interface CategoryPageProps {
@@ -22,6 +23,9 @@ export default function BlogCategoryPage({ params }: CategoryPageProps) {
 
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
+  const { blogs: liveBlogs } = useSiteContent();
+
+  const allPosts = liveBlogs && liveBlogs.length > 0 ? liveBlogs : BLOG_POSTS;
 
   if (!currentCategory) {
     notFound();
@@ -38,7 +42,7 @@ export default function BlogCategoryPage({ params }: CategoryPageProps) {
 
   const allowedNames = categoryNameMap[currentCategory.slug] || [currentCategory.name];
 
-  const matchingPosts = BLOG_POSTS.filter((post) =>
+  const matchingPosts = allPosts.filter((post) =>
     allowedNames.some((name) => post.category.toLowerCase().includes(name.toLowerCase()))
   );
 

@@ -2,27 +2,45 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { 
   Sparkles, 
   CheckCircle2, 
   ArrowRight, 
   Cpu, 
-  Users, 
   ShieldCheck, 
-  FileText, 
-  BarChart3, 
-  Zap 
+  Zap,
+  Maximize2
 } from "lucide-react";
-import { PRODUCTS, ProductItem } from "@/data/site-data";
+import { PRODUCTS, ProductItem, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 
 interface ProductsSectionProps {
   onOpenQuoteModal: (productName?: string) => void;
 }
 
-export default function ProductsSection({ onOpenQuoteModal }: ProductsSectionProps) {
-  const [selectedProduct, setSelectedProduct] = useState<string>(PRODUCTS[0].id);
+const PRODUCT_PREVIEWS: Record<string, { image: string; label: string }> = {
+  "webiz-square-one": {
+    image: "/products/02_Executive_Dashboard.png",
+    label: "Webiz Square One • Executive Operations & Sales Dashboard",
+  },
+  "bachat-gat-online": {
+    image: "/products/08_Admin_Dashboard.png",
+    label: "Bachat Gat Online • SHG Executive Administration & Sabha Hub",
+  },
+};
 
-  const activeProduct = PRODUCTS.find((p) => p.id === selectedProduct) || PRODUCTS[0];
+export default function ProductsSection({ onOpenQuoteModal }: ProductsSectionProps) {
+  const { products, globals } = useSiteContent();
+  const allProducts = products && products.length > 0 ? products : PRODUCTS;
+
+  const [selectedProduct, setSelectedProduct] = useState<string>(allProducts[0]?.id || "webiz-square-one");
+
+  const activeProduct = allProducts.find((p) => p.id === selectedProduct) || allProducts[0];
+  const preview = PRODUCT_PREVIEWS[activeProduct?.id] || {
+    image: "/products/02_Executive_Dashboard.png",
+    label: `${activeProduct?.name} Cloud Interface`,
+  };
 
   return (
     <section id="products" className="py-24 bg-slate-100/70 dark:bg-[#07070b] relative overflow-hidden transition-colors duration-300 border-t border-slate-200/80 dark:border-transparent">
@@ -54,7 +72,7 @@ export default function ProductsSection({ onOpenQuoteModal }: ProductsSectionPro
         {/* Product Selector Tabs */}
         <div className="flex justify-center mb-10">
           <div className="inline-flex p-1.5 rounded-full glass-panel border border-slate-200/90 dark:border-white/[0.1] max-w-md w-full shadow-sm">
-            {PRODUCTS.map((prod) => (
+            {allProducts.map((prod) => (
               <button
                 key={prod.id}
                 onClick={() => setSelectedProduct(prod.id)}
@@ -74,8 +92,8 @@ export default function ProductsSection({ onOpenQuoteModal }: ProductsSectionPro
         <div className="glass-panel rounded-3xl p-8 sm:p-12 border border-slate-200/90 dark:border-white/[0.12] shadow-xl dark:shadow-2xl relative overflow-hidden bg-white/95 dark:bg-gradient-to-br dark:from-[#0e0e18]/90 dark:via-[#141424]/90 dark:to-[#0a0a10]/95">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
-            {/* Left Content Column */}
-            <div className="lg:col-span-7 space-y-6">
+            {/* Left Content Column (6 cols) */}
+            <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-pink/15 text-brand-pink border border-brand-pink/30 text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{activeProduct.badge}</span>
@@ -113,52 +131,67 @@ export default function ProductsSection({ onOpenQuoteModal }: ProductsSectionPro
                   <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1" />
                 </button>
 
-                <a
-                  href={`https://wa.me/919172944434?text=Hi%20Webiz%20Square%2C%20I%20am%20interested%20in%20a%20demo%20of%20${encodeURIComponent(activeProduct.name)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/products"
                   className="w-full sm:w-auto px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white glass-pill border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/[0.08] transition-all text-center flex items-center justify-center"
                 >
-                  <span>Chat on WhatsApp</span>
-                </a>
+                  <span>View All 30+ Screens</span>
+                </Link>
               </div>
             </div>
 
-            {/* Right Column: Stats & Highlight Panel */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+            {/* Right Column: Real Screenshot Visual & Live Metrics (6 cols) */}
+            <div className="lg:col-span-6 space-y-6">
               
-              {/* Product Visual Box */}
-              <div className="p-8 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] relative overflow-hidden shadow-sm">
-                <div className="text-center mb-6">
-                  <span className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
-                    Live Operational Metrics
+              {/* Screenshot Preview Card */}
+              <Link 
+                href="/products"
+                className="group relative block aspect-[16/10] w-full rounded-2xl overflow-hidden border border-slate-200/90 dark:border-white/[0.12] bg-slate-950/40 shadow-xl"
+              >
+                <Image
+                  src={preview.image}
+                  alt={preview.label}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  priority
+                />
+                
+                {/* Overlay Badge */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-4">
+                  <span className="text-[11px] font-bold text-emerald-400 flex items-center mb-0.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
+                    Live Cloud Deployed
                   </span>
-                  <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Empowering Real-World Organizations
-                  </h4>
+                  <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                    {preview.label}
+                  </p>
                 </div>
+              </Link>
 
-                <div className="grid grid-cols-1 gap-4">
-                  {activeProduct.stats.map((stat, sIdx) => (
-                    <div
-                      key={sIdx}
-                      className="flex items-center justify-between p-4 rounded-xl bg-white dark:bg-black/40 border border-slate-200/80 dark:border-white/[0.06] shadow-sm"
-                    >
-                      <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">
-                        {stat.label}
-                      </span>
-                      <span className="text-lg sm:text-xl font-extrabold text-brand-pink font-display">
-                        {stat.value}
-                      </span>
+              {/* Impact Metrics Bar */}
+              <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] text-center shadow-sm">
+                {activeProduct.stats.map((stat, sIdx) => (
+                  <div key={sIdx} className="p-2">
+                    <div className="text-lg sm:text-xl font-extrabold text-brand-pink font-display">
+                      {stat.value}
                     </div>
-                  ))}
-                </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
 
-                {/* Trust Guarantee */}
-                <div className="mt-6 pt-4 border-t border-slate-200 dark:border-white/[0.06] flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  <span>100% Data Privacy & Dedicated Database Schema</span>
-                </div>
+              {/* Trust Tag */}
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-2">
+                <span className="flex items-center">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500 mr-1.5" />
+                  Isolated Multi-Tenant Security
+                </span>
+                <span className="flex items-center text-brand-pink font-semibold">
+                  <Zap className="w-3.5 h-3.5 mr-1" />
+                  Instant Provisioning
+                </span>
               </div>
 
             </div>

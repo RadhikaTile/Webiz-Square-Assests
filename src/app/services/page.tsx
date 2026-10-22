@@ -8,6 +8,7 @@ import QuoteModal from "@/components/QuoteModal";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import LegalModal, { LegalType } from "@/components/LegalModal";
 import { SERVICES, SITE_CONFIG } from "@/data/site-data";
+import { useSiteContent } from "@/context/SiteContentContext";
 import { 
   ArrowRight, 
   Sparkles, 
@@ -41,6 +42,9 @@ export default function ServicesPage() {
   const [activeLegalType, setActiveLegalType] = useState<LegalType>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
+  const { services } = useSiteContent();
+  const allServices = services && services.length > 0 ? services : SERVICES;
+
   const handleOpenQuoteModal = (serviceName?: string) => {
     setPrefilledService(serviceName);
     setQuoteModalOpen(true);
@@ -56,8 +60,8 @@ export default function ServicesPage() {
   ];
 
   const filteredServices = selectedCategory === "all" 
-    ? SERVICES 
-    : SERVICES.filter(s => s.category === selectedCategory);
+    ? allServices 
+    : allServices.filter(s => s.category === selectedCategory);
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#07070b] dark:text-slate-100 flex flex-col selection:bg-brand-pink selection:text-white transition-colors duration-300">
